@@ -104,6 +104,34 @@ function savePortfolioAssetToStore(filename: string, base64Payload: string) {
 }
 
 app.use(express.json({ limit: '25mb' }));
+
+// Optional automatic 301 redirect from temporary *.vercel.app URL once PRIMARY_DOMAIN is set
+app.use((req: Request, res: Response, next) => {
+  const primaryDomain = (process.env.PRIMARY_DOMAIN || '').trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const reqHost = (req.headers.host || '').split(':')[0].toLowerCase();
+  if (
+    primaryDomain &&
+    reqHost &&
+    reqHost !== primaryDomain.toLowerCase() &&
+    reqHost.endsWith('.vercel.app') &&
+    (req.method === 'GET' || req.method === 'HEAD')
+  ) {
+    res.redirect(301, `https://${primaryDomain}${req.originalUrl}`);
+    return;
+  }
+  next();
+});
+
+// Dedicated static SEO & AI-crawler-friendly /pricing landing page (returns 200 directly)
+app.get(['/pricing', '/pricing/'], (_req: Request, res: Response) => {
+  const pricingFile = path.resolve(process.cwd(), 'public', 'pricing', 'index.html');
+  if (fs.existsSync(pricingFile)) {
+    res.sendFile(pricingFile);
+    return;
+  }
+  res.redirect(302, '/#pricing');
+});
+
 app.use(express.static(path.resolve(process.cwd(), 'public')));
 app.use('/assets/portfolio', express.static(portfolioDir));
 
@@ -134,6 +162,11 @@ app.get('/sitemap.xml', (req: Request, res: Response) => {
     <loc>${baseUrl}/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/pricing</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>${baseUrl}/?demo=cake-shop</loc>

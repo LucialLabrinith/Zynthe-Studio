@@ -7,6 +7,14 @@
       "destination": "/api"
     },
     {
+      "source": "/pricing",
+      "destination": "/pricing/index.html"
+    },
+    {
+      "source": "/pricing/",
+      "destination": "/pricing/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

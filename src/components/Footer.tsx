@@ -45,8 +45,11 @@ export const Footer: React.FC = () => {
             <p className="text-xs tracking-[0.2em] uppercase font-mono opacity-80">
               Web • Branding • AI • Digital Experiences
             </p>
-            <div className="pt-2 text-xs font-light">
-              Mumbai, India · Working with brands worldwide.
+            <div className="pt-2 text-xs font-light space-y-1">
+              <p>Mumbai, India · Working with brands worldwide.</p>
+              <p className="opacity-80">
+                Formerly known as <strong>ArkAja Studio &amp; Designers</strong>.
+              </p>
             </div>
           </div>
 
@@ -72,6 +75,17 @@ export const Footer: React.FC = () => {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/pricing"
+                  className={`transition-colors inline-flex items-center gap-1 py-0.5 ${
+                    isDarkCanvas ? 'text-[#D8C7A5] hover:text-[#FAF8F5]' : 'text-[#8C6E33] hover:text-[#14171A]'
+                  }`}
+                >
+                  <span>FULL RATE CARD (/PRICING)</span>
+                  <ArrowUpRight className="w-3 h-3 opacity-70" />
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -192,9 +206,9 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Legal & Disclosure Line */}
-        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] opacity-70 font-light">
+        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] opacity-75 font-light">
           <div>
-            © 2026 Zynthe Designers &amp; Studios. All rights reserved.
+            © 2026 Zynthe Designers &amp; Studios (formerly known as ArkAja Studio &amp; Designers). All rights reserved.
           </div>
 
           <p className="text-center md:text-right max-w-xl text-[10.5px] leading-relaxed">

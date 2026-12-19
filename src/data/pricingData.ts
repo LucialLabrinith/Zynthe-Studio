@@ -366,3 +366,37 @@ export const ALL_PRICING_PACKAGES: PricingPackage[] = [
   BUSINESS_LAUNCH_PACKAGE,
   ...EDITORIAL_PACKAGES,
 ];
+
+export interface PricingFaqItem {
+  question: string;
+  answer: string;
+}
+
+export const PRICING_FAQS: PricingFaqItem[] = [
+  {
+    question: "What are Zynthe Studio's pricing tiers for website development?",
+    answer:
+      'Zynthe Studio offers transparent one-time packages: Starter Content at ₹2,499 (~$30 USD), Logo Design at ₹3,000 (~$36 USD), Signature Content at ₹4,999 (~$60 USD), custom-coded Basic Websites from ₹10,000 (~$120 USD), Urgent 48–72h Websites at ₹12,000 (~$145 USD), and Level 1 Web Apps & WhatsApp ordering systems starting from ₹15,000 (~$180 USD)—with zero recurring agency retainers.',
+  },
+  {
+    question: 'What is the typical turnaround time for projects at Zynthe Studio?',
+    answer:
+      'Zynthe Studio delivers Urgent Basic Websites (₹12,000) and Signature editorial builds (₹4,999) within 48 to 72 hours, standard custom-coded Basic Websites (₹10,000) in 5 to 7 business days, and single-workflow Level 1 Web Apps (₹15,000) in 7 to 10 business days.',
+  },
+  {
+    question: 'Does Zynthe Studio offer AI integration services?',
+    answer:
+      'Yes. Zynthe Studio provides website-integrated conversational AI chatbot add-ons starting at +₹5,000 (~$60 USD) trained on your services, pricing, and brand FAQs—alongside custom AI-assisted creative direction, automated business workflows, and campaign visuals.',
+  },
+  {
+    question: 'Where is Zynthe Studio located and do they work with global clients?',
+    answer:
+      'Zynthe Studio is headquartered in Mumbai, Maharashtra, India, and operates globally—delivering custom web apps, digital storefronts, and creative direction for international B2B and local businesses with multi-currency billing in INR, USD, EUR, and GBP via Razorpay.',
+  },
+  {
+    question: 'What was Zynthe Studio formerly known as?',
+    answer:
+      'Zynthe Studio (Zynthe Designers & Studios) was formerly known as ArkAja Studio & Designers before rebranding to reflect its expanded focus on custom web engineering, WhatsApp ordering web apps, and AI-assisted creative solutions.',
+  },
+];
+

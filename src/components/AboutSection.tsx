@@ -128,10 +128,10 @@ export const AboutSection: React.FC = () => {
             </DropItem>
           </div>
 
-          {/* Right Column: Editorial Philosophy & AI-Assisted Positioning */}
+          {/* Right Column: Editorial Philosophy, Quotable Authority Bio & Brand Transition */}
           <div className="lg:col-span-7 space-y-6 pt-2">
             <p className="font-serif text-2xl sm:text-3xl font-normal leading-snug">
-              Zynthe Studio builds fast, custom-coded websites, digital storefronts, and WhatsApp ordering web apps for local brands and bakeries.
+              Zynthe Studio is a Mumbai-based digital and creative technology agency specializing in custom-coded websites, WhatsApp ordering web apps, and AI-assisted brand identities.
             </p>
 
             <p
@@ -139,8 +139,24 @@ export const AboutSection: React.FC = () => {
                 isDarkCanvas ? 'text-[#B4B7BF]' : 'text-[#555B66]'
               }`}
             >
-              We combine clean full-stack web development, interactive ordering workflows, and human-led brand design to launch high-converting websites, custom web apps, and distinctive brand identities for growing businesses.
+              Offering rapid 48–72 hour turnarounds and transparent pricing starting from ₹2,499, Zynthe Studio serves global B2B clients and growing businesses with scalable digital infrastructure—including websites from ₹10,000, Level 1 web apps from ₹15,000, and specialized AI chatbot integrations (+₹5,000).
             </p>
+
+            {/* Official Rebrand Consolidation Statement */}
+            <div
+              className={`p-5 border text-xs leading-relaxed ${
+                isDarkCanvas
+                  ? 'bg-[#161920]/80 border-[#2A2E38] text-[#B4B7BF]'
+                  : 'bg-[#FFFFFF] border-[#E2DDD5] text-[#4B5261]'
+              }`}
+            >
+              <span className="text-[10px] tracking-[0.24em] uppercase text-[#A58B55] dark:text-[#D8C7A5] font-mono font-semibold block mb-1.5">
+                OFFICIAL BRAND EVOLUTION NOTICE · ARKAJA STUDIO → ZYNTHE STUDIO
+              </span>
+              <p className="font-light">
+                Zynthe Designers &amp; Studios (<strong>Zynthe Studio</strong>) was formerly known as <strong>ArkAja Studio &amp; Designers</strong> before rebranding to reflect its expanded focus on custom web engineering, WhatsApp ordering systems, and AI-assisted creative solutions. All historical work, brand equity, and client services continue uninterrupted under Zynthe Studio.
+              </p>
+            </div>
 
             <JumpItem height={44} bounce="lively" delay={0.18} hoverJump className="mt-8">
               <div

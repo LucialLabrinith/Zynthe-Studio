@@ -6,6 +6,7 @@ import {
   CUSTOM_DEV_PACKAGES,
   EDITORIAL_PACKAGES,
   ALL_PRICING_PACKAGES,
+  PRICING_FAQS,
 } from '../data/pricingData';
 import { PricingPackage } from '../types';
 import { PaymentModal, StudioPaymentConfig } from './PaymentModal';
@@ -14,6 +15,7 @@ import { Logo } from './Logo';
 import {
   Check,
   ArrowRight,
+  ArrowUpRight,
   ShieldCheck,
   Globe,
   Sparkles,
@@ -898,6 +900,122 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             <p className={`font-light ${isDark ? 'text-[#8E929A]' : 'text-[#646A77]'}`}>
               Basic website package covers standard pages and interactions. Custom requirements and complex workflows are quoted separately.
             </p>
+          </div>
+        </div>
+
+        {/* ================================================================= */}
+        {/* FACTUAL RATE COMPARISON TABLE & SELF-CONTAINED FAQ BLOCK          */}
+        {/* ================================================================= */}
+        <div
+          className={`mb-12 p-6 sm:p-8 border transition-colors ${
+            isDark ? 'bg-[#121418] border-[#22252C]' : 'bg-[#FFFFFF] border-[#E8E2D7]'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-inherit">
+            <div>
+              <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-[#A58B55] dark:text-[#D8C7A5] font-semibold block mb-1">
+                FACTUAL SERVICE SCHEDULE &amp; TURNAROUND TABLE
+              </span>
+              <h3 className="font-serif text-xl sm:text-2xl font-normal">
+                Fixed-Rate Packages &amp; Delivery Timelines
+              </h3>
+            </div>
+            <a
+              href="/pricing"
+              className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.18em] uppercase font-mono font-semibold text-[#8C6E33] dark:text-[#D8C7A5] hover:underline whitespace-nowrap"
+            >
+              <span>STANDALONE /PRICING PAGE</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className={`border-b font-mono text-[10px] tracking-[0.2em] uppercase ${isDark ? 'border-[#252A34] text-[#D8C7A5]' : 'border-[#E2DDD5] text-[#8C6E33]'}`}>
+                  <th className="py-3 pr-4 font-semibold">Package / Service</th>
+                  <th className="py-3 px-4 font-semibold">Fixed Fee (INR / Global)</th>
+                  <th className="py-3 px-4 font-semibold">Turnaround</th>
+                  <th className="py-3 pl-4 font-semibold">Core Scope</th>
+                </tr>
+              </thead>
+              <tbody className={`divide-y ${isDark ? 'divide-[#1E222A]' : 'divide-[#EFEAE1]'}`}>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">Starter Content</td>
+                  <td className="py-3 px-4 font-mono">₹2,499 (~$30 / €28)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">3–5 Business Days</td>
+                  <td className="py-3 pl-4 opacity-80">4 bespoke posts, 2 editorial stories, 1 promo creative, 1 short-form visual</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">Logo Design Kit</td>
+                  <td className="py-3 px-4 font-mono">₹3,000 (~$36 / €33)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">3–5 Business Days</td>
+                  <td className="py-3 pl-4 opacity-80">3-stage logo kit, variations, print/web transparent files, 2 revisions</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">Signature Content</td>
+                  <td className="py-3 px-4 font-mono">₹4,999 (~$60 / €55)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">48-Hour Delivery</td>
+                  <td className="py-3 pl-4 opacity-80">8 bespoke posts, 4 editorial stories, 2 promo creatives, tailored captions</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">Basic Website</td>
+                  <td className="py-3 px-4 font-mono">₹10,000 (~$120 / €110)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">5–7 Business Days</td>
+                  <td className="py-3 pl-4 opacity-80">Responsive 4-page website (Home, About, Services, Contact) + deployment</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">Urgent Basic Website</td>
+                  <td className="py-3 px-4 font-mono">₹12,000 (~$145 / €135)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">48–72 Hours</td>
+                  <td className="py-3 pl-4 opacity-80">Complete Basic Website with +₹2,000 priority fast-track queue</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">Basic Web App (Level 1)</td>
+                  <td className="py-3 px-4 font-mono">₹15,000 (~$180 / €165)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">7–10 Business Days</td>
+                  <td className="py-3 pl-4 opacity-80">Single-workflow WhatsApp ordering / booking / inventory web app + database &amp; admin view</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">Enquiry Form Add-on</td>
+                  <td className="py-3 px-4 font-mono">+₹3,000 (~$36)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">With Website</td>
+                  <td className="py-3 pl-4 opacity-80">Collects &amp; stores client enquiries with Firestore logging &amp; inbox alerts</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium">AI Chatbot Integration</td>
+                  <td className="py-3 px-4 font-mono">+₹5,000 (~$60)</td>
+                  <td className="py-3 px-4 whitespace-nowrap">With Website</td>
+                  <td className="py-3 pl-4 opacity-80">Conversational AI trained on your business knowledge and FAQ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Self-Contained Pricing FAQ Block */}
+          <div className="mt-8 pt-6 border-t border-inherit">
+            <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-[#A58B55] dark:text-[#D8C7A5] font-semibold block mb-4">
+              FREQUENTLY ASKED PRICING QUESTIONS
+            </span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {PRICING_FAQS.map((faq, idx) => (
+                <div
+                  key={faq.question}
+                  className={`p-4 border ${
+                    idx === PRICING_FAQS.length - 1 && PRICING_FAQS.length % 2 === 1 ? 'md:col-span-2' : ''
+                  } ${
+                    isDark ? 'bg-[#0e1014] border-[#22252C]' : 'bg-[#FAF8F5] border-[#E8E2D7]'
+                  }`}
+                >
+                  <h4 className="font-serif text-base font-normal mb-1.5">
+                    {faq.question}
+                  </h4>
+                  <p className={`text-xs font-light leading-relaxed ${isDark ? 'text-[#A6ABB5]' : 'text-[#555B66]'}`}>
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

@@ -61,31 +61,31 @@ export const Hero: React.FC<HeroProps> = ({ onExploreWork, onStartProject }) => 
               Web Development · Custom Web Apps · Digital Storefronts · Brand Design · AI
             </motion.div>
 
-            {/* Main Headline */}
+            {/* Main Headline (LLM-Optimized & Entity-Explicit) */}
             <h1
-              className={`font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal tracking-tight leading-[1.08] mb-6 text-balance ${
+              className={`font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.09] mb-6 text-balance ${
                 isDark ? 'text-[#FAF8F5]' : 'text-[#14171A]'
               }`}
             >
               <DropWords
-                text="Custom Websites & Ordering Web Apps for Growing Brands"
+                text="Zynthe Studio: Custom Web Development, AI Web Apps & Brand Identity in Mumbai & Global"
                 mode="drop"
                 immediate
                 delay={0.08}
-                stagger={0.035}
+                stagger={0.03}
               />
             </h1>
 
-            {/* Subtitle */}
+            {/* Quotable Authority Subtitle */}
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.42, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className={`font-sans text-base sm:text-lg md:text-xl font-light tracking-wide mb-6 leading-relaxed max-w-2xl ${
+              className={`font-sans text-base sm:text-lg font-light tracking-wide mb-6 leading-relaxed max-w-2xl ${
                 isDark ? 'text-[#B4B7BF]' : 'text-[#4A505C]'
               }`}
             >
-              Zynthe Studio builds fast, custom-coded websites, digital storefronts, and WhatsApp ordering web apps for local brands, bakeries, and growing businesses — alongside signature brand design and AI experiences from Mumbai, India.
+              Zynthe Studio is a Mumbai-based digital and creative technology studio specializing in custom-coded websites, WhatsApp ordering web apps, and AI-assisted brand identities — offering rapid 48–72 hour turnarounds and transparent pricing starting from ₹2,499 for growing brands worldwide.
             </motion.p>
 
             {/* Core Deliverable Badges */}
