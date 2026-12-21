@@ -4,7 +4,7 @@ import { PRICING_PACKAGES } from '../data/pricingData';
 import { SERVICES_LIST } from '../data/servicesData';
 import { useTheme } from '../context/ThemeContext';
 import { Logo } from './Logo';
-import { Search, X, ArrowUpRight, Sparkles, Layers, CreditCard, Compass } from 'lucide-react';
+import { Search, X, ArrowUpRight, Sparkles, Layers, CreditCard, Compass, HelpCircle } from 'lucide-react';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -148,12 +148,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               <span className="text-[10px] tracking-[0.22em] uppercase text-[#D8C7A5] font-mono block">
                 QUICK DIRECTORY
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {[
                   { name: 'Selected Work', id: 'work', icon: Layers },
                   { name: 'Services', id: 'services', icon: Compass },
-                  { name: 'Project Builder', id: 'builder', icon: Sparkles },
-                  { name: 'Pricing Packages', id: 'pricing', icon: CreditCard },
+                  { name: 'Scope Builder', id: 'builder', icon: Sparkles },
+                  { name: 'Rate Card', id: 'pricing', icon: CreditCard },
+                  { name: 'FAQ Page', id: 'faq', icon: HelpCircle },
                 ].map((item) => (
                   <button
                     key={item.id}

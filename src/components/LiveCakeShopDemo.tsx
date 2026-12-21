@@ -20,6 +20,8 @@ import {
   Star,
   Cake,
   Check,
+  Laptop,
+  Smartphone,
 } from 'lucide-react';
 import strawberryDreamImg from '../assets/images/cake_strawberry_dream_1795365056614.jpg';
 import chocoBlissImg from '../assets/images/cake_choco_bliss_1795365091054.jpg';
@@ -175,6 +177,7 @@ export const LiveCakeShopDemo: React.FC<LiveCakeShopDemoProps> = ({
   const [customEggless, setCustomEggless] = useState<boolean>(true);
   const [customNote, setCustomNote] = useState<string>('');
   const [addedToast, setAddedToast] = useState<string | null>(null);
+  const [deviceView, setDeviceView] = useState<'mac' | 'iphone'>('mac');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -360,44 +363,78 @@ export const LiveCakeShopDemo: React.FC<LiveCakeShopDemoProps> = ({
             aria-hidden="true"
           />
 
-          {/* Full-Screen Interactive Browser Window */}
+          {/* Full-Screen Apple macOS Safari Window */}
           <motion.div
             initial={{ opacity: 0, scale: 0.985, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.985, y: 10 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full h-full max-w-[1440px] flex flex-col border border-[#D8C7A5]/40 bg-[#FFF9F7] shadow-[0_32px_100px_-15px_rgba(0,0,0,0.9)] overflow-hidden"
+            className="relative z-10 w-full h-full max-w-[1440px] flex flex-col rounded-[22px] border border-white/25 bg-[#F5F5F7] shadow-[0_40px_110px_-15px_rgba(0,0,0,0.9)] overflow-hidden"
           >
-            {/* 1. Zynthe Studio Interactive Demo Top Banner */}
-            <div className="px-3 sm:px-5 py-2 bg-[#14171A] text-[#FAF8F5] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[9.5px] font-mono uppercase tracking-[0.16em] font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  LIVE CODED WEBSITE
-                </span>
-                <span className="text-[11px] font-sans text-[#D8C7A5] hidden sm:inline">
-                  Click menu filters, add cakes &amp; test the live WhatsApp ordering flow
+            {/* Unified Apple Safari Window Bar */}
+            <div className="px-4 sm:px-6 py-2.5 bg-[#ECECEF] border-b border-black/[0.08] flex flex-wrap items-center justify-between gap-3 shrink-0 text-[#1D1D1F]">
+              <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-2 shrink-0" aria-hidden="true">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-3 h-3 rounded-full bg-[#FF5F56] hover:brightness-90 cursor-pointer"
+                    aria-label="Close"
+                  />
+                  <span className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
+                  <span className="w-3 h-3 rounded-full bg-[#27C93F]" />
+                </div>
+                <span className="text-xs font-medium text-[#1D1D1F] hidden sm:inline">
+                  Vera&rsquo;s Cake Shop — Interactive Safari Preview
                 </span>
               </div>
 
+              <div className="flex-1 max-w-sm mx-auto px-3.5 py-1 rounded-lg bg-white border border-black/[0.08] text-[11px] font-medium text-[#1D1D1F] flex items-center justify-center gap-1.5 shadow-xs">
+                <Lock className="w-3 h-3 text-[#27C93F] shrink-0" />
+                <span className="truncate">verascakeshop.in</span>
+              </div>
+
               <div className="flex items-center gap-2 ml-auto">
+                <div className="inline-flex p-0.5 rounded-lg bg-black/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => setDeviceView('mac')}
+                    aria-label="Mac View"
+                    className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                      deviceView === 'mac' ? 'bg-white text-[#1D1D1F] shadow-sm' : 'opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <Laptop className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeviceView('iphone')}
+                    aria-label="iPhone View"
+                    className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                      deviceView === 'iphone' ? 'bg-white text-[#1D1D1F] shadow-sm' : 'opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
                 {onSwitchToCompare && (
                   <button
                     type="button"
                     onClick={onSwitchToCompare}
-                    className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider border border-white/20 text-[#FAF8F5] hover:border-[#D8C7A5] hover:text-[#D8C7A5] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1 rounded-full text-[11px] font-medium bg-white border border-black/10 text-[#1D1D1F] hover:bg-black/5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Layers className="w-3 h-3" />
-                    <span className="hidden md:inline">Before &amp; After</span>
+                    <span className="hidden md:inline">Compare</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={handleBuildForMyBusiness}
-                  className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider font-semibold bg-[#D8C7A5] text-[#0b0c0e] hover:bg-[#FAF8F5] transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3.5 py-1 rounded-full text-[11px] font-medium bg-[#0071E3] text-white hover:bg-[#0077ED] transition-colors inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <span>Build This for My Shop</span>
+                  <span>Build Similar</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
 
@@ -405,36 +442,27 @@ export const LiveCakeShopDemo: React.FC<LiveCakeShopDemoProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close Live Interactive Website Demo"
-                  className="p-1.5 border border-white/20 text-[#FAF8F5] hover:border-[#D8C7A5] hover:text-[#D8C7A5] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full bg-white border border-black/10 text-[#1D1D1F] hover:bg-black/5 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* 2. Authentic Browser Chrome Bar */}
-            <div className="px-3 sm:px-5 py-1.5 bg-[#F3ECEA] border-b border-[#E7D8D4] flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
-              </div>
-
-              <div className="flex-1 max-w-md mx-auto px-3 py-0.5 rounded bg-white border border-[#E6D4D0] text-[10.5px] font-mono text-[#6E4F47] flex items-center justify-center gap-1.5">
-                <Lock className="w-2.5 h-2.5 text-emerald-600 shrink-0" />
-                <span className="truncate">https://verascakeshop.in</span>
-                <span className="text-[9px] text-[#D85A7F] font-semibold hidden sm:inline">
-                  · INTERACTIVE
-                </span>
-              </div>
-
-              <span className="text-[9.5px] font-mono uppercase tracking-wider text-[#8C645A] hidden md:inline">
-                Coded by Zynthe Studio
-              </span>
-            </div>
-
-            {/* 3. Interactive Scrollable Cake Shop Website */}
-            <div className="relative flex-1 min-h-0 overflow-y-auto bg-[#FFF9F7] text-[#5D362E]">
+            {/* 3. Interactive Scrollable Cake Shop Website (Mac Safari or iPhone Bezel) */}
+            <div className="relative flex-1 min-h-0 overflow-hidden flex items-stretch justify-center bg-[#E7E7EC]">
+              <div
+                className={
+                  deviceView === 'iphone'
+                    ? 'my-4 w-full max-w-[410px] rounded-[44px] border-[10px] border-[#1d1f24] bg-[#FFF9F7] shadow-2xl overflow-y-auto text-[#5D362E] relative flex flex-col'
+                    : 'w-full h-full overflow-y-auto bg-[#FFF9F7] text-[#5D362E] relative'
+                }
+              >
+                {deviceView === 'iphone' && (
+                  <div className="sticky top-0 z-30 bg-[#FFF9F7] pt-2 pb-1 flex justify-center shrink-0">
+                    <div className="w-24 h-4 rounded-full bg-[#111215]" aria-hidden="true" />
+                  </div>
+                )}
               {/* Toast notification on add-to-bag */}
               <AnimatePresence>
                 {addedToast && (
@@ -1204,6 +1232,7 @@ export const LiveCakeShopDemo: React.FC<LiveCakeShopDemoProps> = ({
                   </div>
                 )}
               </AnimatePresence>
+              </div>
             </div>
           </motion.div>
         </div>

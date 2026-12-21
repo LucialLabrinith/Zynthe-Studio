@@ -1,103 +1,82 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { PORTFOLIO_PROJECTS } from './data/portfolioData';
+import { STUDIO_SERVICES } from './data/servicesData';
+import { getEmbeddedAsset } from './data/embeddedAssets';
 import { Project, CustomBuilderState, PricingPackage } from './types';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { ValueProp } from './components/ValueProp';
-import { PortfolioGrid } from './components/PortfolioGrid';
-import { ProjectModal } from './components/ProjectModal';
-import { ServicesSection } from './components/ServicesSection';
+import { HomeDisciplinesOverview } from './components/HomeDisciplinesOverview';
+import { BeforeAfterSlider } from './components/BeforeAfterSlider';
+import { ProjectDetailPage } from './components/ProjectDetailPage';
+import { ServiceDetailPage } from './components/ServiceDetailPage';
+import { FaqPage } from './components/FaqPage';
 import { ProjectBuilder } from './components/ProjectBuilder';
 import { PricingSection } from './components/PricingSection';
-import { PaymentModal, StudioPaymentConfig } from './components/PaymentModal';
-import { ProcessSection } from './components/ProcessSection';
-// TODO: Hook up real client testimonials and Google reviews API here later
-// import { TestimonialsSection } from './components/TestimonialsSection';
 import { AboutSection } from './components/AboutSection';
 import { EnquirySection } from './components/EnquirySection';
+import { PaymentModal, StudioPaymentConfig } from './components/PaymentModal';
 import { StudioConcierge } from './components/StudioConcierge';
 import { SearchModal } from './components/SearchModal';
 import { StudioOwnerModal } from './components/StudioOwnerModal';
 import { Footer } from './components/Footer';
 import { RevealSection } from './components/RevealSection';
-import { FloatWrapper } from './components/KineticPrimitives';
-import { Sparkles, X } from 'lucide-react';
+import { ThreeDGalleryStage, ThreeDGalleryItem } from './components/ThreeDGalleryStage';
+import { StudioButton, type ButtonShape } from './components/StudioButton';
+import { ArrowLeft, ArrowUpRight, Sparkles } from 'lucide-react';
 import { subscribeToPortfolioProjects } from './lib/firebase';
+
+const normalizePath = (raw: string): string => {
+  if (!raw) return '/';
+  const cleaned = raw.replace(/\/+$/, '');
+  return cleaned === '' ? '/' : cleaned;
+};
 
 function StudioApp() {
   const { isDark } = useTheme();
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
+  );
   const [isAdvisorOpen, setIsAdvisorOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [uploadedAssets, setUploadedAssets] = useState<Record<string, string[]>>({});
-  const [assetRefreshKey, setAssetRefreshKey] = useState(0);
   const [studioConfig, setStudioConfig] = useState<StudioPaymentConfig>({});
   const [builderPrefill, setBuilderPrefill] = useState<CustomBuilderState | null>(null);
   const [packagePrefill, setPackagePrefill] = useState<string | null>(null);
   const [customProjects, setCustomProjects] = useState<Project[]>([]);
   const [builderPaymentPkg, setBuilderPaymentPkg] = useState<PricingPackage | null>(null);
-  const [showAjaStartPopup, setShowAjaStartPopup] = useState(true);
+  const [workCategory, setWorkCategory] = useState<'ALL' | 'BEAUTY' | 'FASHION' | 'HOSPITALITY'>('ALL');
 
-  // Pop up at Aja disappears when scrolled a lil bit
+  // Sync browser Back/Forward buttons with SPA path state
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 45) {
-        setShowAjaStartPopup(false);
-      } else {
-        setShowAjaStartPopup(true);
-      }
+    const onPopState = () => {
+      setCurrentPath(normalizePath(window.location.pathname));
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Sync canonical URL, OpenGraph URLs, and Schema.org WebSite/ProfessionalService URLs dynamically for Google Search
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const origin = window.location.origin;
-    const canonicalUrl = origin + window.location.pathname;
-
-    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonicalLink);
+  const navigateTo = useCallback((rawPath: string, sectionId?: string) => {
+    const targetPath = normalizePath(rawPath);
+    if (typeof window !== 'undefined') {
+      const nextUrl = sectionId ? `${targetPath}#${sectionId}` : targetPath;
+      if (window.location.pathname !== targetPath || sectionId) {
+        window.history.pushState({}, '', nextUrl);
+      }
     }
-    canonicalLink.setAttribute('href', canonicalUrl);
+    setCurrentPath(targetPath);
 
-    const setMeta = (selector: string, attr: 'property' | 'name', key: string, content: string) => {
-      let tag = document.querySelector<HTMLMetaElement>(selector);
-      if (!tag) {
-        tag = document.createElement('meta');
-        tag.setAttribute(attr, key);
-        document.head.appendChild(tag);
-      }
-      tag.setAttribute('content', content);
-    };
-
-    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
-    setMeta('meta[property="og:image"]', 'property', 'og:image', `${origin}/zynthe-og-card.png`);
-    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', `${origin}/zynthe-og-card.png`);
-
-    const jsonLdEl = document.getElementById('zynthe-jsonld');
-    if (jsonLdEl && jsonLdEl.textContent) {
-      try {
-        const parsed = JSON.parse(jsonLdEl.textContent);
-        if (Array.isArray(parsed['@graph'])) {
-          parsed['@graph'] = parsed['@graph'].map((node: Record<string, unknown>) => ({
-            ...node,
-            url: origin,
-            ...(node.logo ? { logo: `${origin}/zynthe-icon.png` } : {}),
-            ...(node.image ? { image: `${origin}/zynthe-og-card.png` } : {}),
-          }));
-          jsonLdEl.textContent = JSON.stringify(parsed);
+    if (sectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
         }
-      } catch {
-        // Keep static JSON-LD intact if parsing fails
-      }
+      }, 60);
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
@@ -137,7 +116,6 @@ function StudioApp() {
       })
       .catch((err) => console.log('Asset fetch note:', err));
 
-    // Fetch stored custom projects from server
     fetchJsonSafe('/api/custom-projects')
       .then((data) => {
         if (data?.projects && Array.isArray(data.projects)) {
@@ -146,7 +124,6 @@ function StudioApp() {
       })
       .catch((err) => console.log('Custom projects fetch note:', err));
 
-    // Subscribe to real-time updates from Firestore projects collection
     const unsubscribe = subscribeToPortfolioProjects((firestoreProjects) => {
       if (firestoreProjects && Array.isArray(firestoreProjects) && firestoreProjects.length > 0) {
         const formatted: Project[] = firestoreProjects.map((p: any) => ({
@@ -185,6 +162,95 @@ function StudioApp() {
     return [...customProjects, ...baseWithoutDuplicates];
   }, [customProjects]);
 
+  // Determine active clickable sub-page model
+  const activeWorkSlug = currentPath.startsWith('/work/')
+    ? currentPath.slice('/work/'.length)
+    : null;
+  const activeProject = useMemo(
+    () =>
+      activeWorkSlug
+        ? allPortfolioProjects.find((p) => p.slug === activeWorkSlug || p.id === activeWorkSlug) ||
+          allPortfolioProjects[0]
+        : null,
+    [activeWorkSlug, allPortfolioProjects]
+  );
+
+  const activeServiceId = currentPath.startsWith('/services/')
+    ? currentPath.slice('/services/'.length)
+    : null;
+  const activeService = useMemo(
+    () =>
+      activeServiceId
+        ? STUDIO_SERVICES.find((s) => s.id === activeServiceId) || STUDIO_SERVICES[0]
+        : null,
+    [activeServiceId]
+  );
+
+  // Sync canonical URL, document title, OpenGraph URLs, and Schema.org JSON-LD per route
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const origin = window.location.origin;
+    const canonicalUrl = `${origin}${currentPath}`;
+
+    let routeTitle =
+      'Zynthe Designers & Studios (Zynthe Studio) | Custom Web Development, AI Web Apps & Brand Identity';
+    if (currentPath === '/faq') {
+      routeTitle = 'Frequently Asked Questions | Zynthe Studio (formerly ArkAja Studio)';
+    } else if (currentPath === '/pricing') {
+      routeTitle = 'Pricing & Fixed Rate Card (₹2,499 – ₹15,000+) | Zynthe Studio';
+    } else if (currentPath === '/builder') {
+      routeTitle = 'Scope Configurator & Interactive Estimator | Zynthe Studio';
+    } else if (currentPath === '/enquire') {
+      routeTitle = 'Book a Project Brief | Zynthe Studio';
+    } else if (activeProject) {
+      routeTitle = `${activeProject.title} · Case Study | Zynthe Studio`;
+    } else if (activeService) {
+      routeTitle = `${activeService.title} (${activeService.priceText}) | Zynthe Studio`;
+    }
+    document.title = routeTitle;
+
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
+
+    const setMeta = (selector: string, attr: 'property' | 'name', key: string, content: string) => {
+      let tag = document.querySelector<HTMLMetaElement>(selector);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', content);
+    };
+
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', routeTitle);
+    setMeta('meta[property="og:image"]', 'property', 'og:image', `${origin}/zynthe-og-card.png`);
+    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', `${origin}/zynthe-og-card.png`);
+
+    const jsonLdEl = document.getElementById('zynthe-jsonld');
+    if (jsonLdEl && jsonLdEl.textContent) {
+      try {
+        const parsed = JSON.parse(jsonLdEl.textContent);
+        if (Array.isArray(parsed['@graph'])) {
+          parsed['@graph'] = parsed['@graph'].map((node: Record<string, unknown>) => ({
+            ...node,
+            url: origin,
+            ...(node.logo ? { logo: `${origin}/zynthe-icon.png` } : {}),
+            ...(node.image ? { image: `${origin}/zynthe-og-card.png` } : {}),
+          }));
+          jsonLdEl.textContent = JSON.stringify(parsed);
+        }
+      } catch {
+        // Keep static JSON-LD intact if parsing fails
+      }
+    }
+  }, [currentPath, activeProject, activeService]);
+
   const handleAssetUploaded = (slug: string, url: string) => {
     setUploadedAssets((prev) => {
       const current = prev[slug] || [];
@@ -195,71 +261,154 @@ function StudioApp() {
     });
   };
 
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   const handleContinueFromBuilderToEnquiry = (state: CustomBuilderState) => {
     setBuilderPrefill(state);
-    scrollToSection('enquire');
+    navigateTo('/enquire');
   };
 
   const handleSelectPackageForEnquiry = (pkgName: string) => {
     setPackagePrefill(pkgName);
-    scrollToSection('enquire');
+    navigateTo('/enquire');
   };
 
-  return (
-    <div
-      className={`min-h-screen transition-colors duration-300 relative selection:bg-[#D8C7A5] selection:text-[#0b0c0e] ${
-        isDark
-          ? 'bg-[#0b0c0e] text-[#F3F1EC]'
-          : 'bg-[#FAF8F5] text-[#14171A]'
-      }`}
-    >
-      {/* Editorial Navigation */}
-      <Navbar
-        onOpenBuilder={() => scrollToSection('builder')}
-        onOpenAdvisor={() => setIsAdvisorOpen(true)}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenAccount={() => setIsAccountOpen(true)}
-      />
+  // Put ALL portfolio plates across all projects into the homepage 3D stage (no duplicate grid below)
+  const home3DItems: ThreeDGalleryItem[] = useMemo(() => {
+    const filteredProjects = allPortfolioProjects.filter(
+      (p) => workCategory === 'ALL' || p.category === workCategory
+    );
 
-      <main>
-        {/* 1. Hero Section */}
-        <Hero
-          onExploreWork={() => scrollToSection('work')}
-          onStartProject={() => scrollToSection('builder')}
+    return filteredProjects.flatMap((p) => {
+      const uploads = uploadedAssets[p.slug] || [];
+      const uniqueUrls = Array.from(
+        new Set(
+          [...uploads, ...p.images]
+            .filter(Boolean)
+            .map((raw) => getEmbeddedAsset(raw) || raw)
+        )
+      );
+
+      return uniqueUrls.map((imageUrl, idx) => {
+        const dir =
+          p.creativeDirections[idx % Math.max(p.creativeDirections.length, 1)];
+        const suffix = uniqueUrls.length > 1 ? ` · Plate 0${idx + 1}` : '';
+        return {
+          id: `work:${p.slug}::${idx}`,
+          title: `${p.title}${suffix}`,
+          subtitle: dir?.title || p.tagline,
+          category: `${p.category} · ${p.title}`,
+          imageUrl,
+          accentColor: p.colorPalette?.[2] || '#D8C7A5',
+        };
+      });
+    });
+  }, [allPortfolioProjects, uploadedAssets, workCategory]);
+
+  const handleSelect3DItem = (item: ThreeDGalleryItem) => {
+    if (item.id.startsWith('work:')) {
+      const slugPart = item.id.slice('work:'.length).split('::')[0];
+      navigateTo(`/work/${slugPart}`);
+    } else if (item.id.startsWith('service:')) {
+      navigateTo(`/services/${item.id.slice('service:'.length)}`);
+    } else {
+      navigateTo('/builder');
+    }
+  };
+
+  const renderDedicatedTopBar = (eyebrow: string, nextRouteLabel: string, nextRoutePath: string) => (
+    <div className="pt-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#14171A]/10 dark:border-white/10">
+        <div className="flex items-center gap-4">
+          <StudioButton
+            type="button"
+            shape="ribbon"
+            variant="outline"
+            onClick={() => navigateTo('/')}
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Studio</span>
+          </StudioButton>
+          <span className="hidden sm:inline text-[10px] font-mono tracking-[0.24em] uppercase text-[#8C6E33] dark:text-[#D8C7A5]">
+            {eyebrow}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <StudioButton
+            type="button"
+            shape="ticket"
+            variant="outline"
+            onClick={() => navigateTo('/faq')}
+          >
+            <span>FAQ Page</span>
+          </StudioButton>
+          <StudioButton
+            type="button"
+            shape="wing"
+            variant="gold"
+            onClick={() => navigateTo(nextRoutePath)}
+          >
+            <span>{nextRouteLabel}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </StudioButton>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderActiveRoute = () => {
+    if (currentPath === '/faq') {
+      return (
+        <FaqPage
+          onBackHome={() => navigateTo('/')}
+          onNavigateRoute={(route) => navigateTo(route)}
+          onOpenAdvisor={() => setIsAdvisorOpen(true)}
         />
+      );
+    }
 
-        {/* 2. Value Proposition */}
-        <RevealSection variant="jump" pace="medium">
-          <ValueProp onViewServices={() => scrollToSection('services')} />
-        </RevealSection>
+    if (activeProject) {
+      return (
+        <ProjectDetailPage
+          project={activeProject}
+          allProjects={allPortfolioProjects}
+          uploadedAssets={uploadedAssets}
+          onBackHome={() => navigateTo('/', 'work')}
+          onSelectProject={(proj) => navigateTo(`/work/${proj.slug}`)}
+          onConfigureSimilar={(serviceLabel) => {
+            setPackagePrefill(serviceLabel);
+            navigateTo('/builder');
+          }}
+          onAssetUploaded={handleAssetUploaded}
+        />
+      );
+    }
 
-        {/* 3. Selected Work (Real-time synced with Firestore) */}
-        <RevealSection variant="drop" pace="slow">
-          <PortfolioGrid
-            key={assetRefreshKey}
-            projects={allPortfolioProjects}
-            uploadedAssets={uploadedAssets}
-            onSelectProject={(project) => setSelectedProject(project)}
-          />
-        </RevealSection>
+    if (activeService) {
+      return (
+        <ServiceDetailPage
+          service={activeService}
+          allServices={STUDIO_SERVICES}
+          projects={allPortfolioProjects}
+          onBackHome={() => navigateTo('/', 'services')}
+          onSelectService={(id) => navigateTo(`/services/${id}`)}
+          onOpenConfigurator={(title) => {
+            setPackagePrefill(title);
+            navigateTo('/builder');
+          }}
+          onOpenEnquiry={(title) => handleSelectPackageForEnquiry(title)}
+          onOpenProject={(proj) => navigateTo(`/work/${proj.slug}`)}
+        />
+      );
+    }
 
-        {/* 4. Services Section */}
-        <RevealSection variant="jump" pace="medium">
-          <ServicesSection
-            onOpenBuilder={() => scrollToSection('builder')}
-            onSelectServiceForEnquiry={(svc) => handleSelectPackageForEnquiry(svc)}
-          />
-        </RevealSection>
-
-        {/* 5. Custom Service Builder ("Build Your Project") */}
-        <RevealSection variant="drop" pace="medium">
+    if (currentPath === '/builder') {
+      return (
+        <div className="min-h-screen">
+          {renderDedicatedTopBar(
+            'DEDICATED SCOPE & CHECKBOX CONFIGURATOR',
+            'View Rate Card',
+            '/pricing'
+          )}
           <ProjectBuilder
             onContinueToEnquiry={handleContinueFromBuilderToEnquiry}
             onOpenAdvisor={() => setIsAdvisorOpen(true)}
@@ -278,38 +427,143 @@ function StudioApp() {
               });
             }}
           />
-        </RevealSection>
+        </div>
+      );
+    }
 
-        {/* 6. Transparent Package Pricing (with Razorpay redirect logic) */}
-        <RevealSection variant="jump" pace="fast">
+    if (currentPath === '/pricing') {
+      return (
+        <div className="min-h-screen">
+          {renderDedicatedTopBar(
+            'TRANSPARENT PRICING & RATE CARD',
+            'Scope Configurator',
+            '/builder'
+          )}
           <PricingSection
             config={studioConfig}
-            onOpenBuilder={() => scrollToSection('builder')}
+            onOpenBuilder={() => navigateTo('/builder')}
             onSelectPackageForEnquiry={handleSelectPackageForEnquiry}
           />
-        </RevealSection>
+        </div>
+      );
+    }
 
-        {/* 7. Process Section ("How it works") */}
-        <RevealSection variant="drop" pace="medium">
-          <ProcessSection />
-        </RevealSection>
-
-        {/* TODO: Hook up real client testimonials and Google reviews API here later */}
-        {/* <TestimonialsSection /> */}
-
-        {/* 8. About Section */}
-        <RevealSection variant="jump" pace="medium">
-          <AboutSection />
-        </RevealSection>
-
-        {/* 9. Dedicated Enquiry Section & Form */}
-        <RevealSection variant="rise" pace="medium">
+    if (currentPath === '/enquire') {
+      return (
+        <div className="min-h-screen">
+          {renderDedicatedTopBar(
+            'PROJECT COMMISSION & BOOKING BRIEF',
+            'Configure Scope First',
+            '/builder'
+          )}
           <EnquirySection
             prefillBuilderState={builderPrefill}
             prefillPackage={packagePrefill}
           />
+        </div>
+      );
+    }
+
+    // Default uncluttered Home Route (`/`)
+    const categoryTabs: Array<{ id: 'ALL' | 'BEAUTY' | 'FASHION' | 'HOSPITALITY'; label: string; shape: ButtonShape }> = [
+      { id: 'ALL', label: 'ALL PLATES', shape: 'chamfer' },
+      { id: 'BEAUTY', label: 'BEAUTY', shape: 'arch' },
+      { id: 'FASHION', label: 'FASHION', shape: 'ticket' },
+      { id: 'HOSPITALITY', label: 'HOSPITALITY', shape: 'leaf' },
+    ];
+
+    return (
+      <>
+        {/* 1. Left-Aligned Headers & Right-Aligned Trapezoid Video / Bright Showcase */}
+        <Hero
+          onExploreWork={() => {
+            const el = document.getElementById('work') || document.getElementById('stage-3d');
+            el?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          onStartProject={() => navigateTo('/builder')}
+          onOpenFaq={() => navigateTo('/faq')}
+          onOpenPricing={() => navigateTo('/pricing')}
+        />
+
+        {/* 2. ALL Studio Pictures Presented Once in 3D Stage (Click Any 3D Pic to Open Case Study) */}
+        <section
+          id="work"
+          className={`py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b transition-colors ${
+            isDark ? 'bg-[#0b0c0e] border-[#1f2228]' : 'bg-[#FAF8F5] border-[#E8E2D7]'
+          }`}
+        >
+          <div id="stage-3d" className="max-w-7xl mx-auto">
+            <ThreeDGalleryStage
+              items={home3DItems}
+              eyebrow="COMPLETE PORTFOLIO · ALL PLATES IN 3D"
+              heading="3D Exhibition Stage · Click Any Picture to Open Case Study"
+              enableGlobalKeyboard
+              onSelectItem={handleSelect3DItem}
+              actionLabel="Open Project"
+              headerControlsSlot={
+                <div className="flex flex-wrap items-center gap-1.5 mr-1">
+                  {categoryTabs.map((tab) => (
+                    <StudioButton
+                      key={tab.id}
+                      type="button"
+                      shape={tab.shape}
+                      variant={workCategory === tab.id ? 'primary' : 'outline'}
+                      onClick={() => setWorkCategory(tab.id)}
+                      className="!px-3 !py-1.5 !min-h-[34px] text-[10px]"
+                    >
+                      <span>{tab.label}</span>
+                    </StudioButton>
+                  ))}
+                </div>
+              }
+            />
+          </div>
+        </section>
+
+        {/* 3. Apple macOS Safari / Studio Display Interactive Website Viewer */}
+        <section
+          id="websites"
+          className={`py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b transition-colors ${
+            isDark ? 'bg-[#0d0f14] border-[#1f2228]' : 'bg-[#F5F1E9] border-[#E8E2D7]'
+          }`}
+        >
+          <div className="max-w-7xl mx-auto">
+            <BeforeAfterSlider />
+          </div>
+        </section>
+
+        {/* 4. Clickable Discipline Index & Detail-Page Router */}
+        <RevealSection variant="jump" pace="medium">
+          <HomeDisciplinesOverview
+            onSelectService={(serviceId) => navigateTo(`/services/${serviceId}`)}
+            onNavigateRoute={(route) => navigateTo(route)}
+          />
         </RevealSection>
-      </main>
+
+        {/* 5. Concise Studio Identity & Rebrand Anchor */}
+        <RevealSection variant="jump" pace="medium">
+          <AboutSection />
+        </RevealSection>
+      </>
+    );
+  };
+
+  return (
+    <div
+      className={`min-h-screen transition-colors duration-300 relative selection:bg-[#D8C7A5] selection:text-[#0b0c0e] ${
+        isDark ? 'bg-[#0b0c0e] text-[#F3F1EC]' : 'bg-[#FAF8F5] text-[#14171A]'
+      }`}
+    >
+      {/* Editorial Navigation */}
+      <Navbar
+        currentPath={currentPath}
+        onNavigate={navigateTo}
+        onOpenAdvisor={() => setIsAdvisorOpen(true)}
+        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenAccount={() => setIsAccountOpen(true)}
+      />
+
+      <main>{renderActiveRoute()}</main>
 
       {/* Builder Direct Payment Modal */}
       <PaymentModal
@@ -323,21 +577,7 @@ function StudioApp() {
       />
 
       {/* Footer */}
-      <Footer />
-
-      {/* Project Detail Modal / Gallery */}
-      <ProjectModal
-        project={selectedProject}
-        allProjects={allPortfolioProjects}
-        uploadedAssets={uploadedAssets}
-        onClose={() => setSelectedProject(null)}
-        onSelectProject={(p) => setSelectedProject(p)}
-        onStartProject={() => {
-          setSelectedProject(null);
-          scrollToSection('builder');
-        }}
-        onAssetUploaded={handleAssetUploaded}
-      />
+      <Footer onNavigate={navigateTo} />
 
       {/* Global Search Modal */}
       <SearchModal
@@ -345,12 +585,16 @@ function StudioApp() {
         onClose={() => setIsSearchOpen(false)}
         allProjects={allPortfolioProjects}
         onSelectProject={(proj) => {
-          setSelectedProject(proj);
           setIsSearchOpen(false);
+          navigateTo(`/work/${proj.slug}`);
         }}
         onNavigateToSection={(id) => {
-          scrollToSection(id);
           setIsSearchOpen(false);
+          if (id === 'builder') navigateTo('/builder');
+          else if (id === 'pricing') navigateTo('/pricing');
+          else if (id === 'faq') navigateTo('/faq');
+          else if (id === 'enquire') navigateTo('/enquire');
+          else navigateTo('/', id);
         }}
         onOpenAdvisor={() => {
           setIsSearchOpen(false);
@@ -368,11 +612,9 @@ function StudioApp() {
             const filtered = prev.filter((p) => p.id !== newProj.id);
             return [newProj, ...filtered];
           });
-          setAssetRefreshKey((k) => k + 1);
         }}
         onProjectDeleted={(deletedId) => {
           setCustomProjects((prev) => prev.filter((p) => p.id !== deletedId));
-          setAssetRefreshKey((k) => k + 1);
         }}
       />
 
@@ -382,103 +624,24 @@ function StudioApp() {
         onClose={() => setIsAdvisorOpen(false)}
         onOpenBuilder={() => {
           setIsAdvisorOpen(false);
-          scrollToSection('builder');
+          navigateTo('/builder');
         }}
       />
 
-      {/* Floating Aja Trigger Button & Start Guide Popup when closed */}
+      {/* Clean Asymmetric Floating Aja Button (Zero pulsing dots or clutter) */}
       {!isAdvisorOpen && (
-        <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
-          {/* Welcome Speech Bubble Popup at start - disappears on scrolling a lil bit */}
-          {showAjaStartPopup && (
-            <div
-              className={`mb-3 max-w-[270px] sm:max-w-[310px] p-3 sm:p-3.5 border shadow-2xl relative transition-all duration-300 animate-in fade-in slide-in-from-bottom-2 cursor-pointer select-none group/popup ${
-                isDark
-                  ? 'bg-[#14171d] border-[#D8C7A5]/70 text-[#F3F1EC]'
-                  : 'bg-[#FFFFFF] border-[#A58B55]/70 text-[#14171A]'
-              }`}
-              onClick={() => {
-                setShowAjaStartPopup(false);
-                setIsAdvisorOpen(true);
-              }}
-              role="button"
-              tabIndex={0}
-              aria-label="Open Aja Guide and talk"
-            >
-              {/* Close mini-button if user wants to dismiss manually */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowAjaStartPopup(false);
-                }}
-                className="absolute top-1.5 right-1.5 p-1 text-[#8E929A] hover:text-[#D8C7A5] transition-colors"
-                aria-label="Dismiss guide message"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-
-              <div className="flex items-start gap-2.5 pr-4">
-                <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                    isDark ? 'bg-[#1e222b]' : 'bg-[#F2ECE1]'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#D8C7A5] animate-pulse" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-[10px] font-mono tracking-widest uppercase font-semibold text-[#D8C7A5]">
-                      Aja · Guide
-                    </span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                  </div>
-                  <p className="text-[12px] leading-snug font-light">
-                    Hey there! I am Aja, your guide. Click to open and talk.
-                  </p>
-                </div>
-              </div>
-
-              {/* Triangle Tail pointing down towards the Aja button */}
-              <div
-                className={`absolute -bottom-1.5 right-6 w-3 h-3 rotate-45 border-r border-b ${
-                  isDark
-                    ? 'bg-[#14171d] border-[#D8C7A5]/70'
-                    : 'bg-[#FFFFFF] border-[#A58B55]/70'
-                }`}
-              />
-            </div>
-          )}
-
-          <FloatWrapper amplitude={5} duration={4.2}>
-            <button
-              onClick={() => {
-                setShowAjaStartPopup(false);
-                setIsAdvisorOpen(true);
-              }}
-              className={`px-3.5 py-2.5 border shadow-2xl flex items-center gap-2.5 transition-all duration-200 group active:scale-95 ${
-                isDark
-                  ? 'bg-[#14171d] hover:bg-[#1a1e26] border-[#D8C7A5]/60 hover:border-[#D8C7A5] text-[#F3F1EC]'
-                  : 'bg-[#FFFFFF] hover:bg-[#F6F2E9] border-[#A58B55]/60 hover:border-[#A58B55] text-[#14171A]'
-              }`}
-              aria-label="Open Aja, Studio Advisor"
-            >
-              <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                  isDark ? 'bg-[#1e222b]' : 'bg-[#F2ECE1]'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#D8C7A5] group-hover:rotate-12 transition-transform" />
-              </div>
-              <div className="text-left hidden sm:block">
-                <span className="text-[11px] tracking-[0.16em] uppercase font-medium block leading-none">
-                  AJA · ADVISOR
-                </span>
-                <span className="text-[9px] text-[#D8C7A5] tracking-widest uppercase font-mono leading-none mt-0.5 block">
-                  ASK ANYTHING
-                </span>
-              </div>
-            </button>
-          </FloatWrapper>
+        <div className="fixed bottom-5 right-5 z-40">
+          <StudioButton
+            type="button"
+            shape="arch"
+            variant="outline"
+            onClick={() => setIsAdvisorOpen(true)}
+            className="shadow-2xl border-[#A58B55]/55 dark:border-[#D8C7A5]/55"
+            aria-label="Open Aja, Studio Advisor"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#A58B55] dark:text-[#D8C7A5]" />
+            <span>Ask Aja</span>
+          </StudioButton>
         </div>
       )}
     </div>

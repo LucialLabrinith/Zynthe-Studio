@@ -255,11 +255,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               <Globe className="w-3 h-3" />
               <span>CURRENCY:</span>
             </div>
-            {(['ALL', 'INR', 'USD', 'EUR'] as CurrencyView[]).map((c) => (
+            {(['ALL', 'INR', 'USD', 'EUR'] as CurrencyView[]).map((c, idx) => (
               <button
                 key={c}
+                type="button"
                 onClick={() => setCurrencyView(c)}
-                className={`px-3 py-1 text-[10px] tracking-wider transition-all ${
+                className={`px-3 py-1 text-[10px] tracking-wider transition-all cursor-pointer ${
+                  idx % 2 === 0 ? 'rounded-tl-lg rounded-br-lg' : 'rounded-tr-lg rounded-bl-lg'
+                } ${
                   currencyView === c
                     ? 'bg-[#14171A] text-white dark:bg-[#D8C7A5] dark:text-black font-semibold shadow-sm'
                     : 'opacity-60 hover:opacity-100'
@@ -271,20 +274,21 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           </div>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-10 border-b border-inherit">
+        {/* Category Tabs with rotating architectural shapes */}
+        <div className="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-10 border-b border-inherit">
           {[
-            { id: 'ALL', label: 'ALL PACKAGES' },
-            { id: 'WEBSITES', label: 'WEBSITES (FROM ₹10,000)' },
-            { id: 'BRANDING', label: 'LOGO (₹3,000) & BRANDING' },
-            { id: 'CONTENT', label: 'CONTENT (FROM ₹2,499)' },
-            { id: 'DEVELOPMENT', label: 'WEB APPS & CUSTOM DEV' },
-            { id: 'AI', label: 'AI CHATBOT (+₹5,000) & TOOLS' },
+            { id: 'ALL', label: 'ALL PACKAGES', shape: 'btn-shape-chamfer' },
+            { id: 'WEBSITES', label: 'WEBSITES (FROM ₹10,000)', shape: 'rounded-tl-2xl rounded-br-2xl' },
+            { id: 'BRANDING', label: 'LOGO (₹3,000) & BRANDING', shape: 'btn-shape-ticket' },
+            { id: 'CONTENT', label: 'CONTENT (FROM ₹2,499)', shape: 'rounded-full' },
+            { id: 'DEVELOPMENT', label: 'WEB APPS & CUSTOM DEV', shape: 'btn-shape-wing px-5' },
+            { id: 'AI', label: 'AI CHATBOT (+₹5,000) & TOOLS', shape: 'rounded-tr-2xl rounded-bl-2xl' },
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id as PricingTab)}
-              className={`px-3.5 py-2 text-[10px] sm:text-[11px] tracking-[0.16em] uppercase font-mono transition-all whitespace-nowrap border ${
+              className={`${tab.shape} px-4 py-2 text-[10px] sm:text-[11px] tracking-[0.16em] uppercase font-mono transition-all whitespace-nowrap border cursor-pointer ${
                 activeTab === tab.id
                   ? isDark
                     ? 'bg-[#D8C7A5] text-[#0b0c0e] border-[#D8C7A5] font-bold shadow-sm'
@@ -389,8 +393,15 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
                 <div className="space-y-2.5">
                   <button
+                    type="button"
                     onClick={() => handlePackageAction(pkg)}
-                    className={`w-full py-3.5 px-4 text-[11px] sm:text-[12px] tracking-[0.2em] font-semibold transition-all flex items-center justify-center gap-2 active:scale-98 ${
+                    className={`${
+                      idx % 3 === 0
+                        ? 'btn-shape-chamfer'
+                        : idx % 3 === 1
+                        ? 'rounded-tl-2xl rounded-br-2xl'
+                        : 'btn-shape-ticket'
+                    } w-full py-3.5 px-5 text-[11px] sm:text-[12px] tracking-[0.2em] font-semibold transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer ${
                       pkg.isCustomQuote
                         ? isDark
                           ? 'border border-[#D8C7A5] text-[#D8C7A5] hover:bg-[#D8C7A5] hover:text-[#0b0c0e]'
@@ -822,7 +833,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleLaunchCalculatedPayment}
-                  className={`px-6 py-3.5 text-xs tracking-[0.2em] font-semibold transition-all flex items-center justify-center gap-2 shadow-md active:scale-95 whitespace-nowrap ${
+                  className={`btn-shape-chamfer px-6 py-3.5 text-xs tracking-[0.2em] font-semibold transition-all flex items-center justify-center gap-2 shadow-md active:scale-95 whitespace-nowrap cursor-pointer ${
                     isDark
                       ? 'bg-[#D8C7A5] text-[#0b0c0e] hover:bg-[#FAF8F5]'
                       : 'bg-[#14171A] text-[#FAF8F5] hover:bg-[#A58B55]'
@@ -847,7 +858,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       : `Selected Package Bundle (₹${calculationSummary.fixedTotal.toLocaleString('en-IN')}: ${calculationSummary.selectedLabels.join(', ')})`
                   )
                 }
-                className={`px-6 py-3.5 text-xs tracking-[0.2em] font-medium transition-all flex items-center justify-center gap-2 active:scale-95 whitespace-nowrap border disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`btn-shape-wing px-7 py-3.5 text-xs tracking-[0.2em] font-medium transition-all flex items-center justify-center gap-2 active:scale-95 whitespace-nowrap border disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                   isDark
                     ? 'border-[#D8C7A5] text-[#D8C7A5] hover:bg-[#D8C7A5] hover:text-[#0b0c0e]'
                     : 'border-[#14171A] text-[#14171A] hover:bg-[#14171A] hover:text-[#FAF8F5]'
@@ -1034,8 +1045,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             </span>
           </div>
           <button
+            type="button"
             onClick={onOpenBuilder}
-            className="text-[11px] tracking-[0.2em] font-medium text-[#A58B55] dark:text-[#D8C7A5] hover:underline whitespace-nowrap font-mono"
+            className={`rounded-tr-2xl rounded-bl-2xl px-5 py-2.5 border text-[11px] tracking-[0.2em] font-medium whitespace-nowrap font-mono cursor-pointer transition-colors ${
+              isDark
+                ? 'border-[#D8C7A5]/45 text-[#D8C7A5] hover:bg-[#D8C7A5] hover:text-[#0b0c0e]'
+                : 'border-[#A58B55]/50 text-[#8C6E33] hover:bg-[#A58B55] hover:text-white'
+            }`}
           >
             CUSTOMIZE A BESPOKE PACKAGE →
           </button>

@@ -21,6 +21,8 @@ import {
   Sparkles,
   Check,
   Users,
+  Laptop,
+  Smartphone,
 } from 'lucide-react';
 
 interface LiveNexoraDemoProps {
@@ -121,6 +123,7 @@ export const LiveNexoraDemo: React.FC<LiveNexoraDemoProps> = ({
   const [companyName, setCompanyName] = useState<string>('');
   const [workEmail, setWorkEmail] = useState<string>('');
   const [provisionedSlug, setProvisionedSlug] = useState<string | null>(null);
+  const [deviceView, setDeviceView] = useState<'mac' | 'iphone'>('mac');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -200,44 +203,78 @@ export const LiveNexoraDemo: React.FC<LiveNexoraDemoProps> = ({
             aria-hidden="true"
           />
 
-          {/* Full-Screen Interactive Browser Window */}
+          {/* Full-Screen Apple macOS Safari Window */}
           <motion.div
             initial={{ opacity: 0, scale: 0.985, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.985, y: 10 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full h-full max-w-[1440px] flex flex-col border border-[#7C4DFF]/45 bg-[#F8F5FC] shadow-[0_32px_100px_-15px_rgba(0,0,0,0.92)] overflow-hidden"
+            className="relative z-10 w-full h-full max-w-[1440px] flex flex-col rounded-[22px] border border-white/25 bg-[#F5F5F7] shadow-[0_40px_110px_-15px_rgba(0,0,0,0.92)] overflow-hidden"
           >
-            {/* 1. Zynthe Studio Interactive Demo Top Banner */}
-            <div className="px-3 sm:px-5 py-2 bg-[#13111C] text-[#FAF8F5] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-violet-500/20 border border-violet-400/45 text-violet-200 text-[9.5px] font-mono uppercase tracking-[0.16em] font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  LIVE CODED SAAS WEBSITE
-                </span>
-                <span className="text-[11px] font-sans text-[#CFC8E8] hidden sm:inline">
-                  Switch modules, run live speed benchmarks, adjust seat pricing &amp; launch a workspace
+            {/* Unified Apple Safari Window Bar */}
+            <div className="px-4 sm:px-6 py-2.5 bg-[#ECECEF] border-b border-black/[0.08] flex flex-wrap items-center justify-between gap-3 shrink-0 text-[#1D1D1F]">
+              <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-2 shrink-0" aria-hidden="true">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-3 h-3 rounded-full bg-[#FF5F56] hover:brightness-90 cursor-pointer"
+                    aria-label="Close"
+                  />
+                  <span className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
+                  <span className="w-3 h-3 rounded-full bg-[#27C93F]" />
+                </div>
+                <span className="text-xs font-medium text-[#1D1D1F] hidden sm:inline">
+                  Nexora SaaS — Interactive Safari Preview
                 </span>
               </div>
 
+              <div className="flex-1 max-w-sm mx-auto px-3.5 py-1 rounded-lg bg-white border border-black/[0.08] text-[11px] font-medium text-[#1D1D1F] flex items-center justify-center gap-1.5 shadow-xs">
+                <Lock className="w-3 h-3 text-[#27C93F] shrink-0" />
+                <span className="truncate">nexora.io</span>
+              </div>
+
               <div className="flex items-center gap-2 ml-auto">
+                <div className="inline-flex p-0.5 rounded-lg bg-black/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => setDeviceView('mac')}
+                    aria-label="Mac View"
+                    className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                      deviceView === 'mac' ? 'bg-white text-[#1D1D1F] shadow-sm' : 'opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <Laptop className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeviceView('iphone')}
+                    aria-label="iPhone View"
+                    className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                      deviceView === 'iphone' ? 'bg-white text-[#1D1D1F] shadow-sm' : 'opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
                 {onSwitchToCompare && (
                   <button
                     type="button"
                     onClick={onSwitchToCompare}
-                    className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider border border-white/20 text-[#FAF8F5] hover:border-[#C4B5FD] hover:text-[#C4B5FD] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1 rounded-full text-[11px] font-medium bg-white border border-black/10 text-[#1D1D1F] hover:bg-black/5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Layers className="w-3 h-3" />
-                    <span className="hidden md:inline">Before &amp; After</span>
+                    <span className="hidden md:inline">Compare</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={handleBuildForMyBusiness}
-                  className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider font-semibold bg-[#D8C7A5] text-[#0b0c0e] hover:bg-[#FAF8F5] transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3.5 py-1 rounded-full text-[11px] font-medium bg-[#0071E3] text-white hover:bg-[#0077ED] transition-colors inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <span>Build This for My Brand</span>
+                  <span>Build Similar</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
 
@@ -245,36 +282,27 @@ export const LiveNexoraDemo: React.FC<LiveNexoraDemoProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close Nexora Live Interactive Website Demo"
-                  className="p-1.5 border border-white/20 text-[#FAF8F5] hover:border-[#C4B5FD] hover:text-[#C4B5FD] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full bg-white border border-black/10 text-[#1D1D1F] hover:bg-black/5 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* 2. Authentic Browser Chrome Bar */}
-            <div className="px-3 sm:px-5 py-1.5 bg-[#EFEBF7] border-b border-[#E1D9EE] flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
-              </div>
-
-              <div className="flex-1 max-w-md mx-auto px-3 py-0.5 rounded bg-white border border-[#DED5EC] text-[10.5px] font-mono text-[#4B4460] flex items-center justify-center gap-1.5">
-                <Lock className="w-2.5 h-2.5 text-emerald-600 shrink-0" />
-                <span className="truncate">https://nexora.io</span>
-                <span className="text-[9px] text-[#7C4DFF] font-semibold hidden sm:inline">
-                  · INTERACTIVE
-                </span>
-              </div>
-
-              <span className="text-[9.5px] font-mono uppercase tracking-wider text-[#6D638A] hidden md:inline">
-                Coded by Zynthe Studio
-              </span>
-            </div>
-
-            {/* 3. Scrollable Interactive Nexora SaaS Site */}
-            <div className="relative flex-1 min-h-0 overflow-y-auto bg-[#F8F5FC] text-[#171324]">
+            {/* 3. Scrollable Interactive Nexora SaaS Site (Mac Safari or iPhone Bezel) */}
+            <div className="relative flex-1 min-h-0 overflow-hidden flex items-stretch justify-center bg-[#E7E7EC]">
+              <div
+                className={
+                  deviceView === 'iphone'
+                    ? 'my-4 w-full max-w-[410px] rounded-[44px] border-[10px] border-[#1d1f24] bg-[#F8F5FC] shadow-2xl overflow-y-auto text-[#171324] relative flex flex-col'
+                    : 'w-full h-full overflow-y-auto bg-[#F8F5FC] text-[#171324] relative'
+                }
+              >
+                {deviceView === 'iphone' && (
+                  <div className="sticky top-0 z-30 bg-[#F8F5FC] pt-2 pb-1 flex justify-center shrink-0">
+                    <div className="w-24 h-4 rounded-full bg-[#111215]" aria-hidden="true" />
+                  </div>
+                )}
               {/* Sticky Nexora Navbar */}
               <header className="sticky top-0 z-20 bg-[#F8F5FC]/92 backdrop-blur-md border-b border-[#E8E0F4] px-4 sm:px-8 py-3.5">
                 <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
@@ -918,6 +946,7 @@ export const LiveNexoraDemo: React.FC<LiveNexoraDemoProps> = ({
                   </div>
                 )}
               </AnimatePresence>
+              </div>
             </div>
           </motion.div>
         </div>

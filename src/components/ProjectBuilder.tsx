@@ -337,39 +337,19 @@ export const ProjectBuilder: React.FC<ProjectBuilderProps> = ({
           </p>
         </div>
 
-        {/* Live Studio Capacity & Estimator Pill Badge */}
-        <div className="max-w-4xl mx-auto flex justify-center mb-5">
-          <div
-            className={`inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 px-4 sm:px-6 py-2.5 rounded-full border text-[11px] sm:text-xs font-mono tracking-wide transition-colors ${
-              isDark
-                ? 'bg-[#161922] border-[#D8C7A5]/45 text-[#F3F1EC] shadow-[0_8px_28px_-10px_rgba(0,0,0,0.8)]'
-                : 'bg-[#F5EFE2] border-[#8C6E33]/45 text-[#14171A] shadow-[0_6px_20px_-10px_rgba(140,110,51,0.28)]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-2 font-semibold">
-              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span
-                  className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    isDark ? 'bg-emerald-400' : 'bg-emerald-500'
-                  }`}
-                />
-                <span
-                  className={`relative inline-flex rounded-full h-2 w-2 ${
-                    isDark ? 'bg-emerald-400' : 'bg-emerald-600'
-                  }`}
-                />
-              </span>
-              <span className={isDark ? 'text-[#D8C7A5]' : 'text-[#7A5E29]'}>
-                Interactive Estimator · Engineered In-House
-              </span>
-            </span>
-            <span className="opacity-40" aria-hidden="true">|</span>
-            <span className="font-medium">Avg. Turnaround: 48–72 hrs</span>
-            <span className="opacity-40" aria-hidden="true">|</span>
-            <span className={`font-semibold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-              2 Client Slots Open
-            </span>
-          </div>
+        {/* Clean Unboxed Turnaround & Estimator Line */}
+        <div
+          className={`max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-mono tracking-wide mb-6 pb-4 border-b ${
+            isDark ? 'border-white/10 text-[#9BA1AE]' : 'border-[#14171A]/10 text-[#555B66]'
+          }`}
+        >
+          <span className="font-semibold text-[#8C6E33] dark:text-[#D8C7A5]">
+            Interactive Estimator · Engineered In-House
+          </span>
+          <span className="opacity-40" aria-hidden="true">·</span>
+          <span>Avg. Turnaround: 48–72 hrs</span>
+          <span className="opacity-40" aria-hidden="true">·</span>
+          <span>2 Client Slots Open</span>
         </div>
 
         <div
@@ -495,7 +475,7 @@ export const ProjectBuilder: React.FC<ProjectBuilderProps> = ({
                       pricingCalculation.selectedLabels
                     )
                   }
-                  className={`px-5 py-2.5 text-xs tracking-wider uppercase font-semibold transition-all flex items-center gap-2 shadow-sm whitespace-nowrap active:scale-95 ${
+                  className={`btn-shape-ticket px-6 py-3 text-xs tracking-wider uppercase font-semibold transition-all flex items-center gap-2 shadow-sm whitespace-nowrap cursor-pointer active:scale-95 ${
                     isDark
                       ? 'bg-[#D8C7A5] text-[#0b0c0e] hover:bg-[#FAF8F5]'
                       : 'bg-[#14171A] text-[#FAF8F5] hover:bg-[#A58B55]'
@@ -579,14 +559,15 @@ export const ProjectBuilder: React.FC<ProjectBuilderProps> = ({
                 Content Asset Formats Needed
               </label>
               <div className="flex flex-wrap gap-2">
-                {socialOptions.map((opt) => {
+                {socialOptions.map((opt, idx) => {
                   const selected = state.socialFormats.includes(opt);
+                  const shapeCls = idx % 2 === 0 ? 'rounded-tl-xl rounded-br-xl' : 'rounded-tr-xl rounded-bl-xl';
                   return (
                     <button
                       key={opt}
                       type="button"
                       onClick={() => toggleArrayItem('socialFormats', opt)}
-                      className={`px-3 py-1.5 text-xs tracking-wider border transition-colors ${
+                      className={`${shapeCls} px-3.5 py-1.5 text-xs tracking-wider border transition-colors cursor-pointer ${
                         selected
                           ? isDark
                             ? 'bg-[#D8C7A5] text-[#0b0c0e] border-[#D8C7A5] font-medium'
@@ -609,14 +590,15 @@ export const ProjectBuilder: React.FC<ProjectBuilderProps> = ({
                 Campaign Occasions / Launch Types
               </label>
               <div className="flex flex-wrap gap-2">
-                {campaignOptions.map((opt) => {
+                {campaignOptions.map((opt, idx) => {
                   const selected = state.campaignTypes.includes(opt);
+                  const shapeCls = idx % 2 === 0 ? 'btn-shape-wing px-4' : 'rounded-full px-3.5';
                   return (
                     <button
                       key={opt}
                       type="button"
                       onClick={() => toggleArrayItem('campaignTypes', opt)}
-                      className={`px-3 py-1.5 text-xs tracking-wider border transition-colors ${
+                      className={`${shapeCls} py-1.5 text-xs tracking-wider border transition-colors cursor-pointer ${
                         selected
                           ? isDark
                             ? 'bg-[#D8C7A5] text-[#0b0c0e] border-[#D8C7A5] font-medium'
@@ -811,7 +793,7 @@ export const ProjectBuilder: React.FC<ProjectBuilderProps> = ({
               <button
                 type="button"
                 onClick={handleProceedToEnquiry}
-                className={`w-full sm:w-auto px-8 py-3.5 text-[12px] tracking-[0.2em] font-medium transition-colors flex items-center justify-center gap-2 active:scale-95 shadow-md ${
+                className={`btn-shape-chamfer w-full sm:w-auto px-8 py-3.5 text-[12px] tracking-[0.2em] font-medium transition-colors flex items-center justify-center gap-2 active:scale-95 shadow-md cursor-pointer ${
                   isDark
                     ? 'text-[#0b0c0e] bg-[#F3F1EC] hover:bg-[#D8C7A5]'
                     : 'text-[#FAF7F2] bg-[#14171A] hover:bg-[#A58B55]'

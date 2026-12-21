@@ -132,8 +132,47 @@ app.get(['/pricing', '/pricing/'], (_req: Request, res: Response) => {
   res.redirect(302, '/#pricing');
 });
 
-app.use(express.static(path.resolve(process.cwd(), 'public')));
-app.use('/assets/portfolio', express.static(portfolioDir));
+// Machine-readable FAQ JSON endpoint
+app.get('/faq.json', (_req: Request, res: Response) => {
+  const faqJsonFile = path.resolve(process.cwd(), 'public', 'faq.json');
+  if (fs.existsSync(faqJsonFile)) {
+    res.setHeader('Content-Type', 'application/json; charset=UTF-8');
+    res.sendFile(faqJsonFile);
+    return;
+  }
+  res.status(404).json({ error: 'FAQ JSON not found' });
+});
+
+// Serve static SEO HTML for bots/crawlers on /faq while letting browser visitors load the interactive SPA FAQ view
+app.get(['/faq', '/faq/'], (req: Request, res: Response, next) => {
+  const ua = String(req.headers['user-agent'] || '');
+  const isCrawler = /bot|crawl|spider|slurp|gpt|claude|perplexity|bingpreview|curl|wget|headless/i.test(ua);
+  const faqHtmlFile = path.resolve(process.cwd(), 'public', 'faq', 'index.html');
+  if (isCrawler && fs.existsSync(faqHtmlFile)) {
+    res.sendFile(faqHtmlFile);
+    return;
+  }
+  next();
+});
+
+app.use(
+  '/assets/aistudio',
+  express.static(path.resolve(process.cwd(), 'public', 'assets', 'aistudio'), {
+    maxAge: '7d',
+    immutable: true,
+  })
+);
+app.use(
+  '/assets/portfolio',
+  express.static(portfolioDir, {
+    maxAge: '1d',
+  })
+);
+app.use(
+  express.static(path.resolve(process.cwd(), 'public'), {
+    maxAge: '1h',
+  })
+);
 
 // Google Search Console Site Verification file direct route (Zynthe Studio)
 app.get('/googlef6578e8f54a279b1.html', (_req: Request, res: Response) => {
@@ -167,6 +206,16 @@ app.get('/sitemap.xml', (req: Request, res: Response) => {
     <loc>${baseUrl}/pricing</loc>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/faq</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/faq.json</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>${baseUrl}/?demo=cake-shop</loc>

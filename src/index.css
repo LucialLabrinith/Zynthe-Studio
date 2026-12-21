@@ -105,3 +105,64 @@ section[id] {
   }
 }
 
+/* Bespoke Architectural Button Silhouettes */
+.btn-shape-chamfer {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.btn-shape-ticket {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.btn-shape-wing {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.btn-shape-wing-rev {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 10px 100%);
+}
+
+.btn-shape-octagon {
+  clip-path: polygon(28% 0%, 72% 0%, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0% 72%, 0% 28%);
+}
+
+.btn-shape-ribbon {
+  clip-path: polygon(13px 0%, 100% 0%, 100% 100%, 13px 100%, 0% 50%);
+}
+
+.btn-shape-step {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+
+/* Designer Slanted Right-Side Trapezoid Cut (cuts top-right to bottom-left, flat top) */
+.hero-trapezoid-right {
+  clip-path: polygon(22% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+@media (max-width: 639px) {
+  .hero-trapezoid-right {
+    clip-path: polygon(0% 10%, 100% 0%, 100% 100%, 0% 100%);
+  }
+}
+
+/* Small FAQ Pop-Out Entrance */
+@keyframes faq-popout {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.faq-popout-enter {
+  animation: faq-popout 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-popout-enter {
+    animation: none;
+  }
+}

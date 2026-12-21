@@ -501,11 +501,11 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             Tell us what you’re building, what you need and when you need it. We’ll review your brief and get back to you with custom creative direction.
           </p>
 
-          {/* Direct Contact Buttons */}
+          {/* Direct Contact Buttons (each uniquely shaped) */}
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-8">
             <a
               href={`mailto:${gmailAddress}`}
-              className={`px-4 sm:px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
+              className={`btn-shape-chamfer px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
                 isDark
                   ? 'text-[#F3F1EC] border-[#2E333B] hover:border-[#D8C7A5] bg-[#121418] hover:bg-[#181b22]'
                   : 'text-[#14171A] border-[#DCD6CA] hover:border-[#A58B55] bg-[#FFFFFF] hover:bg-[#F2ECE1]'
@@ -519,7 +519,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`px-4 sm:px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
+              className={`rounded-tl-2xl rounded-br-2xl px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
                 isDark
                   ? 'text-[#F3F1EC] border-[#2E333B] hover:border-[#D8C7A5] bg-[#121418] hover:bg-[#181b22]'
                   : 'text-[#14171A] border-[#DCD6CA] hover:border-[#A58B55] bg-[#FFFFFF] hover:bg-[#F2ECE1]'
@@ -534,7 +534,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               href={twitterUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`px-4 sm:px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
+              className={`btn-shape-ticket px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
                 isDark
                   ? 'text-[#F3F1EC] border-[#2E333B] hover:border-[#D8C7A5] bg-[#121418] hover:bg-[#181b22]'
                   : 'text-[#14171A] border-[#DCD6CA] hover:border-[#A58B55] bg-[#FFFFFF] hover:bg-[#F2ECE1]'
@@ -555,7 +555,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               href={youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`px-4 sm:px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
+              className={`btn-shape-wing px-6 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
                 isDark
                   ? 'text-[#F3F1EC] border-[#2E333B] hover:border-[#D8C7A5] bg-[#121418] hover:bg-[#181b22]'
                   : 'text-[#14171A] border-[#DCD6CA] hover:border-[#A58B55] bg-[#FFFFFF] hover:bg-[#F2ECE1]'
@@ -576,7 +576,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`px-4 sm:px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
+              className={`rounded-full px-5 py-2.5 text-[11px] tracking-[0.16em] font-medium border transition-colors inline-flex items-center gap-2 ${
                 isDark
                   ? 'text-[#F3F1EC] border-[#2E333B] hover:border-[#D8C7A5] bg-[#121418] hover:bg-[#181b22]'
                   : 'text-[#14171A] border-[#DCD6CA] hover:border-[#A58B55] bg-[#FFFFFF] hover:bg-[#F2ECE1]'
@@ -598,9 +598,8 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 : 'bg-[#FFFFFF] border-[#A58B55]/60 text-[#14171A]'
             }`}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono tracking-widest uppercase mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>DISPATCHED IN REAL TIME TO ZYNTHE STUDIO INBOX</span>
+            <div className="text-[10px] font-mono tracking-[0.22em] uppercase text-[#8C6E33] dark:text-[#D8C7A5] font-semibold mb-4">
+              BRIEF CONFIRMED · ZYNTHE STUDIO INBOX
             </div>
 
             <CheckCircle2 className="w-10 h-10 text-[#D8C7A5] mx-auto mb-4" />
@@ -885,16 +884,22 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                   </span>
                 </div>
 
-                {/* Segregation Pills */}
+                {/* Segregation Buttons with Distinct Shapes */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-                  {SEGREGATION_CONFIGS.map((seg) => {
+                  {SEGREGATION_CONFIGS.map((seg, idx) => {
                     const isActive = activeSegregation === seg.id;
+                    const shapeCls =
+                      idx % 3 === 0
+                        ? 'btn-shape-ticket'
+                        : idx % 3 === 1
+                        ? 'rounded-tl-2xl rounded-br-2xl'
+                        : 'rounded-tr-2xl rounded-bl-2xl';
                     return (
                       <button
                         key={seg.id}
                         type="button"
                         onClick={() => setActiveSegregation(seg.id)}
-                        className={`p-2.5 text-center border transition-all flex flex-col items-center justify-center gap-1 ${
+                        className={`${shapeCls} p-2.5 text-center border transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
                           isActive
                             ? isDark
                               ? 'bg-[#F3F1EC] text-[#0b0c0e] border-[#F3F1EC] font-semibold shadow-md'
@@ -924,7 +929,6 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#D8C7A5]" />
                         <span className="text-[10px] font-mono uppercase tracking-widest text-[#D8C7A5] font-semibold">
                           {currentSegConfig.label}
                         </span>
@@ -940,7 +944,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                         <button
                           type="button"
                           onClick={() => applyQuickPreset(currentSegConfig.quickPreset!)}
-                          className={`px-3 py-1.5 text-[10.5px] font-mono tracking-wider uppercase border font-medium flex items-center gap-1.5 transition-colors ${
+                          className={`btn-shape-wing px-4 py-1.5 text-[10.5px] font-mono tracking-wider uppercase border font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                             isDark
                               ? 'border-[#D8C7A5] text-[#D8C7A5] hover:bg-[#D8C7A5] hover:text-[#0b0c0e]'
                               : 'border-[#A58B55] text-[#A58B55] hover:bg-[#A58B55] hover:text-[#FAF7F2]'
@@ -1171,7 +1175,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`w-full py-4 text-xs sm:text-sm tracking-[0.22em] font-medium transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 ${
+                  className={`btn-shape-chamfer w-full py-4 text-xs sm:text-sm tracking-[0.22em] font-medium transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 cursor-pointer ${
                     isDark
                       ? 'bg-[#F3F1EC] text-[#0b0c0e] hover:bg-[#D8C7A5]'
                       : 'bg-[#14171A] text-[#FAF7F2] hover:bg-[#A58B55]'

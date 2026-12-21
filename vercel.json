@@ -15,6 +15,10 @@
       "destination": "/pricing/index.html"
     },
     {
+      "source": "/faq.json",
+      "destination": "/faq.json"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

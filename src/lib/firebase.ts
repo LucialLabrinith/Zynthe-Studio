@@ -15,6 +15,7 @@ import {
   query,
   where,
   getDocs,
+  limit,
   onSnapshot,
   deleteDoc,
   serverTimestamp,
@@ -175,9 +176,9 @@ export function subscribeToAllEnquiries(
     return () => {};
   }
   try {
-    const enquiriesRef = collection(db, 'enquiries');
+    const enquiriesQuery = query(collection(db, 'enquiries'), limit(100));
     const unsubscribe = onSnapshot(
-      enquiriesRef,
+      enquiriesQuery,
       (snapshot) => {
         const list = snapshot.docs.map((docSnap) => ({
           id: docSnap.id,
@@ -209,9 +210,9 @@ export function subscribeToPortfolioProjects(
   onError?: (err: Error) => void
 ): () => void {
   try {
-    const projectsRef = collection(db, 'projects');
+    const projectsQuery = query(collection(db, 'projects'), limit(50));
     const unsubscribe = onSnapshot(
-      projectsRef,
+      projectsQuery,
       (snapshot) => {
         const list = snapshot.docs.map((docSnap) => ({
           id: docSnap.id,
@@ -386,9 +387,9 @@ export async function submitClientReview(review: Omit<ClientReviewDoc, 'id' | 'c
 
 export function subscribeToClientReviews(onUpdate: (reviews: ClientReviewDoc[]) => void) {
   try {
-    const reviewsRef = collection(db, 'reviews');
+    const reviewsQuery = query(collection(db, 'reviews'), limit(50));
     return onSnapshot(
-      reviewsRef,
+      reviewsQuery,
       (snapshot) => {
         const list: ClientReviewDoc[] = [];
         snapshot.forEach((docSnap) => {

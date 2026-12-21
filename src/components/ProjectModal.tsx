@@ -210,17 +210,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     const target = e.currentTarget;
     if (!target.dataset.fallbackApplied) {
       target.dataset.fallbackApplied = 'true';
-      const currentSrc = target.src || srcHint || '';
-      const clean = currentSrc.split('/').pop()?.split('?')[0] || '';
-      const embedded = getEmbeddedAsset(clean);
-      if (embedded) {
+      const currentSrc = srcHint || target.src || '';
+      const embedded = getEmbeddedAsset(currentSrc);
+      if (embedded && embedded !== target.src) {
         target.src = embedded;
         return;
-      }
-      const slugMatch = clean.match(/^([a-z0-9]+-[a-z0-9]+-\d+|[a-z0-9]+-\d+)/i);
-      const slug = slugMatch ? slugMatch[1] : clean.replace(/\.[^/.]+$/, '');
-      if (slug) {
-        target.src = `/assets/portfolio/${slug}.webp`;
       }
     }
   };
