@@ -158,11 +158,11 @@ section[id] {
   }
 }
 
-/* Small FAQ Pop-Out Entrance */
+/* Small FAQ Pop-Out Entrance & Stacked Deck Card Animations */
 @keyframes faq-popout {
   0% {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.95);
+    transform: translate3d(0, 14px, 0) scale(0.95);
   }
   100% {
     opacity: 1;
@@ -171,11 +171,212 @@ section[id] {
 }
 
 .faq-popout-enter {
-  animation: faq-popout 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: faq-popout 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Tactile physical card flip off to the left (Next) */
+@keyframes faq-card-flip-next {
+  0% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  38% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(-18px, -10px, 32px) rotateY(-58deg) rotateZ(-4deg) scale(1.01);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(-115%, -26px, -60px) rotateY(-128deg) rotateZ(-11deg) scale(0.88);
+  }
+}
+
+/* Reverse physical card flip returning from the left (Prev) */
+@keyframes faq-card-flip-prev {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(-90%, -22px, -40px) rotateY(-112deg) rotateZ(-9deg) scale(0.9);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(10px, -6px, 24px) rotateY(14deg) rotateZ(1.5deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+}
+
+/* First card Option A: realistic left-hinged page flip */
+@keyframes faq-page-turn-first {
+  0% {
+    opacity: 1;
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateY(0deg) skewY(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: perspective(1500px) translate3d(-8px, -4px, 28px) rotateY(-52deg) skewY(3deg);
+  }
+  70% {
+    opacity: 0.92;
+    transform: perspective(1500px) translate3d(-24px, -10px, 16px) rotateY(-128deg) skewY(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1500px) translate3d(-44px, -18px, -10px) rotateY(-172deg) skewY(2deg);
+  }
+}
+
+/* First card Option B: perforated paper tear & fold collapse into aeroplane */
+@keyframes faq-tear-fold {
+  0% {
+    opacity: 1;
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateZ(0deg) scale(1);
+  }
+  26% {
+    opacity: 1;
+    clip-path: polygon(
+      0% 5%, 8% 0%, 16% 6%, 24% 1%, 33% 7%, 42% 0%, 51% 6%, 60% 1%,
+      69% 7%, 78% 1%, 87% 6%, 95% 1%, 100% 5%, 100% 100%, 0% 100%
+    );
+    transform: perspective(1200px) translate3d(0, 12px, 10px) rotateZ(-2.5deg) rotateX(10deg) scale(0.98);
+  }
+  58% {
+    opacity: 0.96;
+    clip-path: polygon(50% 4%, 100% 62%, 52% 94%, 0% 62%);
+    transform: perspective(1200px) translate3d(26px, -6px, 24px) rotateZ(12deg) rotateX(26deg) scale(0.68);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(96% 18%, 22% 76%, 34% 52%, 4% 40%);
+    transform: perspective(1200px) translate3d(70px, -28px, 30px) rotateZ(-14deg) scale(0.28);
+  }
+}
+
+/* Subtle top torn strip drifting up & away */
+@keyframes faq-tear-strip {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(0, -10px, 0) rotateZ(-2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-46px, -68px, 0) rotateZ(-16deg) scale(0.9);
+  }
+}
+
+/* Folded golden origami paper aeroplane banking across the viewport */
+@keyframes faq-paper-plane-fly {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-18deg) scale(0.45);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(38px, -18px, 0) rotate(-14deg) scale(1.05);
+  }
+  48% {
+    opacity: 1;
+    transform: translate3d(165px, -84px, 0) rotate(-24deg) scale(1.12);
+  }
+  75% {
+    opacity: 0.92;
+    transform: translate3d(330px, -135px, 0) rotate(-16deg) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(520px, -210px, 0) rotate(-28deg) scale(0.68);
+  }
+}
+
+@keyframes faq-plane-trail {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 420;
+  }
+  26% {
+    opacity: 0.8;
+  }
+  75% {
+    opacity: 0.55;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Back card gliding up to replace top card */
+@keyframes faq-deck-promote {
+  0% {
+    transform: translate3d(0, 12px, -20px) rotateZ(1.4deg) scale(0.96);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.faq-card-flip-next {
+  transform-origin: left center;
+  animation: faq-card-flip-next 540ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.faq-card-flip-prev {
+  transform-origin: left center;
+  animation: faq-card-flip-prev 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.faq-page-turn-first {
+  transform-origin: left center;
+  animation: faq-page-turn-first 680ms cubic-bezier(0.4, 0.04, 0.22, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.faq-tear-fold {
+  transform-origin: center center;
+  animation: faq-tear-fold 620ms cubic-bezier(0.45, 0.05, 0.22, 1) forwards;
+  will-change: transform, clip-path, opacity;
+}
+
+.faq-tear-strip {
+  animation: faq-tear-strip 560ms ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.faq-paper-plane-fly {
+  animation: faq-paper-plane-fly 980ms cubic-bezier(0.22, 0.65, 0.3, 1) 240ms forwards;
+  will-change: transform, opacity;
+}
+
+.faq-plane-trail {
+  stroke-dasharray: 8 8;
+  animation: faq-plane-trail 980ms ease-out 240ms forwards;
+}
+
+.faq-deck-promote {
+  animation: faq-deck-promote 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .faq-popout-enter {
-    animation: none;
+  .faq-popout-enter,
+  .faq-card-flip-next,
+  .faq-card-flip-prev,
+  .faq-page-turn-first,
+  .faq-tear-fold,
+  .faq-tear-strip,
+  .faq-paper-plane-fly,
+  .faq-plane-trail,
+  .faq-deck-promote {
+    animation: none !important;
   }
 }
