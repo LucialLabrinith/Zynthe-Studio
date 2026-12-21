@@ -3,11 +3,10 @@ import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 import {
   AJA_SYSTEM_INSTRUCTION,
-  getAjaSmartFallback,
   inferAjaSuggestions,
 } from './src/data/ajaKnowledge';
 
@@ -246,20 +245,20 @@ function getAiClient(): GoogleGenAI | null {
   });
 }
 
-function buildAjaContents(message: string, history: any): any[] {
-  const contents: any[] = [];
+function buildAjaInteractionInput(message: string, history: any): string | Array<Record<string, any>> {
+  const turns: Array<Record<string, any>> = [];
   if (Array.isArray(history) && history.length > 0) {
     const firstUserIndex = history.findIndex((h) => h?.role === 'user');
     if (firstUserIndex !== -1) {
       const userHistory = history.slice(firstUserIndex);
       let lastRole: string | null = null;
-      for (const turn of userHistory.slice(-12)) {
+      for (const turn of userHistory.slice(-10)) {
         const role = turn?.role === 'user' ? 'user' : 'model';
-        const text = (turn?.text || '').trim();
+        const text = typeof turn?.text === 'string' ? turn.text.trim() : '';
         if (text && role !== lastRole) {
-          contents.push({
-            role,
-            parts: [{ text }],
+          turns.push({
+            type: role === 'user' ? 'user_input' : 'model_output',
+            content: [{ type: 'text', text }],
           });
           lastRole = role;
         }
@@ -267,34 +266,56 @@ function buildAjaContents(message: string, history: any): any[] {
     }
   }
 
-  if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
-    contents.pop();
+  if (turns.length > 0 && turns[turns.length - 1].type === 'user_input') {
+    turns.pop();
   }
-  contents.push({
-    role: 'user',
-    parts: [{ text: message.trim() }],
+
+  const trimmedMessage = message.trim();
+  if (turns.length === 0) {
+    return trimmedMessage;
+  }
+
+  turns.push({
+    type: 'user_input',
+    content: [{ type: 'text', text: trimmedMessage }],
   });
-  return contents;
+  return turns;
 }
 
-const AJA_MODEL_CONFIGS: Array<{
+const AJA_MODEL_CANDIDATES: Array<{
   model: string;
-  config: Record<string, any>;
+  generation_config: Record<string, any>;
 }> = [
   {
-    model: 'gemini-4-hydrogen',
-    config: {
-      systemInstruction: AJA_SYSTEM_INSTRUCTION,
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-    },
+    model: 'gemini-helium',
+    generation_config: { thinking_level: 'low' },
   },
   {
-    model: 'gemini-3.1-flash-lite',
-    config: {
-      systemInstruction: AJA_SYSTEM_INSTRUCTION,
-    },
+    model: 'gemini-3.5-flash-lite',
+    generation_config: { thinking_level: 'minimal' },
   },
 ];
+
+function extractGeminiErrorMessage(err: any): { status: number; message: string } {
+  const rawStatus = Number(err?.status || err?.statusCode || 500);
+  const rawMsg = String(err?.message || err || '');
+  if (rawStatus === 429 || /RESOURCE_EXHAUSTED|quota|rate/i.test(rawMsg)) {
+    return {
+      status: 429,
+      message: 'Aja is temporarily rate-limited on the Gemini free tier. Please try again in a few seconds.',
+    };
+  }
+  if (rawStatus === 403 || rawStatus === 400 && /API_KEY_INVALID|key/i.test(rawMsg)) {
+    return {
+      status: rawStatus,
+      message: 'Please check the attached Gemini API key in Settings > Secrets.',
+    };
+  }
+  return {
+    status: rawStatus >= 400 && rawStatus < 600 ? rawStatus : 500,
+    message: 'Aja could not reach Gemini right now. Please try again shortly.',
+  };
+}
 
 // Store enquiries in a lightweight JSON store (uses /tmp on read-only serverless FS)
 const enquiriesFile = isServerless
@@ -705,7 +726,7 @@ function handleVerifyPayment(req: Request, res: Response) {
 app.post('/api/verify-payment', handleVerifyPayment);
 app.post('/api/razorpay/verify-payment', handleVerifyPayment);
 
-// 2. API: AI Studio Advisor / Concierge (Standard JSON endpoint)
+// 2. API: AI Studio Advisor / Concierge (Interactions API JSON endpoint)
 app.post('/api/chat', async (req: Request, res: Response) => {
   try {
     const { message, history } = req.body || {};
@@ -714,36 +735,45 @@ app.post('/api/chat', async (req: Request, res: Response) => {
       return;
     }
 
-    const contents = buildAjaContents(message, history);
     const ai = getAiClient();
-    let replyText = '';
+    if (!ai) {
+      res.status(503).json({
+        error: 'Gemini API key is not configured. Please check Settings > Secrets.',
+      });
+      return;
+    }
 
-    if (ai) {
-      for (const candidate of AJA_MODEL_CONFIGS) {
-        let timerId: ReturnType<typeof setTimeout> | undefined;
-        try {
-          const timeoutPromise = new Promise<never>((_, reject) => {
-            timerId = setTimeout(
-              () => reject(new Error(`Timeout waiting for ${candidate.model}`)),
-              8000
-            );
-          });
-          const callPromise = ai.models.generateContent({
-            model: candidate.model,
-            contents,
-            config: candidate.config,
-          });
-          callPromise.catch(() => {});
-          const response = await Promise.race([callPromise, timeoutPromise]);
-          if (response?.text) {
-            replyText = response.text.trim();
-            break;
-          }
-        } catch (err: any) {
-          console.warn(`Gemini API candidate ${candidate.model} note:`, err?.message || err);
-        } finally {
-          if (timerId) clearTimeout(timerId);
+    const input = buildAjaInteractionInput(message, history);
+    let replyText = '';
+    let lastError: any = null;
+
+    for (const candidate of AJA_MODEL_CANDIDATES) {
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          timerId = setTimeout(
+            () => reject(new Error(`Timeout waiting for ${candidate.model}`)),
+            10000
+          );
+        });
+        const callPromise = ai.interactions.create({
+          model: candidate.model,
+          input: input as any,
+          system_instruction: AJA_SYSTEM_INSTRUCTION,
+          generation_config: candidate.generation_config,
+          store: false,
+        });
+        callPromise.catch(() => {});
+        const interaction = await Promise.race([callPromise, timeoutPromise]);
+        if (interaction?.output_text?.trim()) {
+          replyText = interaction.output_text.trim();
+          break;
         }
+      } catch (err: any) {
+        lastError = err;
+        console.warn(`Gemini Interactions candidate ${candidate.model} note:`, err?.message || err);
+      } finally {
+        if (timerId) clearTimeout(timerId);
       }
     }
 
@@ -758,26 +788,16 @@ app.post('/api/chat', async (req: Request, res: Response) => {
       return;
     }
 
-    const smartFallback = getAjaSmartFallback(message, history);
-    res.json({
-      reply: smartFallback.reply,
-      action: smartFallback.action,
-      followUps: smartFallback.followUps,
-      engine: 'studio',
-    });
+    const mapped = extractGeminiErrorMessage(lastError);
+    res.status(mapped.status).json({ error: mapped.message });
   } catch (error: any) {
     console.error('Chat error:', error);
-    const smartFallback = getAjaSmartFallback(req.body?.message || '');
-    res.json({
-      reply: smartFallback.reply,
-      action: smartFallback.action,
-      followUps: smartFallback.followUps,
-      engine: 'studio',
-    });
+    const mapped = extractGeminiErrorMessage(error);
+    res.status(mapped.status).json({ error: mapped.message });
   }
 });
 
-// 2b. API: AI Studio Advisor Real-Time SSE Streaming Endpoint
+// 2b. API: AI Studio Advisor Real-Time SSE Streaming Endpoint (Interactions API)
 app.post('/api/chat/stream', async (req: Request, res: Response) => {
   const { message, history } = req.body || {};
   if (!message || typeof message !== 'string') {
@@ -790,7 +810,6 @@ app.post('/api/chat/stream', async (req: Request, res: Response) => {
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
-  // Send immediate SSE comment frame so clients/proxies recognize live stream right away
   res.write(': connected\n\n');
 
   const sendEvent = (payload: Record<string, any>) => {
@@ -818,90 +837,94 @@ app.post('/api/chat/stream', async (req: Request, res: Response) => {
   };
 
   try {
-    const contents = buildAjaContents(message, history);
     const ai = getAiClient();
+    if (!ai) {
+      sendEvent({
+        type: 'error',
+        error: 'Gemini API key is not configured. Please check Settings > Secrets.',
+      });
+      res.end();
+      return;
+    }
+
+    const input = buildAjaInteractionInput(message, history);
     let fullText = '';
+    let lastError: any = null;
 
-    if (ai) {
-      for (const candidate of AJA_MODEL_CONFIGS) {
-        if (clientClosed) break;
-        try {
-          const stream = await raceWithTimeout(
-            ai.models.generateContentStream({
-              model: candidate.model,
-              contents,
-              config: candidate.config,
-            }),
-            6500,
-            `${candidate.model} stream open`
+    for (const candidate of AJA_MODEL_CANDIDATES) {
+      if (clientClosed) break;
+      try {
+        const stream = await raceWithTimeout(
+          ai.interactions.create({
+            model: candidate.model,
+            input: input as any,
+            system_instruction: AJA_SYSTEM_INSTRUCTION,
+            generation_config: candidate.generation_config,
+            stream: true,
+            store: false,
+          }),
+          8000,
+          `${candidate.model} stream open`
+        );
+
+        const iterator = stream[Symbol.asyncIterator]();
+        let firstChunkReceived = false;
+
+        while (!clientClosed) {
+          const nextResult = await raceWithTimeout(
+            iterator.next(),
+            firstChunkReceived ? 10000 : 8000,
+            `${candidate.model} chunk`
           );
-
-          const iterator = stream[Symbol.asyncIterator]();
-          let firstChunkReceived = false;
-
-          while (!clientClosed) {
-            const nextResult = await raceWithTimeout(
-              iterator.next(),
-              firstChunkReceived ? 10000 : 6500,
-              `${candidate.model} chunk`
-            );
-            if (nextResult.done) break;
+          if (nextResult.done) break;
+          const event: any = nextResult.value;
+          if (
+            event?.event_type === 'step.delta' &&
+            event?.delta?.type === 'text' &&
+            typeof event.delta.text === 'string' &&
+            event.delta.text
+          ) {
             firstChunkReceived = true;
-            const delta = nextResult.value?.text;
-            if (delta) {
-              fullText += delta;
-              sendEvent({ type: 'chunk', text: delta });
-            }
+            fullText += event.delta.text;
+            sendEvent({ type: 'chunk', text: event.delta.text });
           }
+        }
 
-          if (fullText.trim()) {
-            const suggestions = inferAjaSuggestions(message, fullText);
-            sendEvent({
-              type: 'done',
-              action: suggestions.action,
-              followUps: suggestions.followUps,
-              engine: 'gemini',
-            });
-            res.end();
-            return;
-          }
-        } catch (err: any) {
-          console.warn(`Gemini Stream candidate ${candidate.model} note:`, err?.message || err);
-          if (fullText.trim()) {
-            const suggestions = inferAjaSuggestions(message, fullText);
-            sendEvent({
-              type: 'done',
-              action: suggestions.action,
-              followUps: suggestions.followUps,
-              engine: 'gemini',
-            });
-            res.end();
-            return;
-          }
+        if (fullText.trim()) {
+          const suggestions = inferAjaSuggestions(message, fullText);
+          sendEvent({
+            type: 'done',
+            action: suggestions.action,
+            followUps: suggestions.followUps,
+            engine: 'gemini',
+          });
+          res.end();
+          return;
+        }
+      } catch (err: any) {
+        lastError = err;
+        console.warn(`Gemini Interactions Stream candidate ${candidate.model} note:`, err?.message || err);
+        if (fullText.trim()) {
+          const suggestions = inferAjaSuggestions(message, fullText);
+          sendEvent({
+            type: 'done',
+            action: suggestions.action,
+            followUps: suggestions.followUps,
+            engine: 'gemini',
+          });
+          res.end();
+          return;
         }
       }
     }
 
-    // Instant smart studio fallback when Gemini is unavailable or slow
-    const smartFallback = getAjaSmartFallback(message, history);
-    sendEvent({ type: 'chunk', text: smartFallback.reply });
-    sendEvent({
-      type: 'done',
-      action: smartFallback.action,
-      followUps: smartFallback.followUps,
-      engine: 'studio',
-    });
+    const mapped = extractGeminiErrorMessage(lastError);
+    sendEvent({ type: 'error', error: mapped.message });
     res.end();
   } catch (error: any) {
     console.error('Chat stream error:', error);
-    const smartFallback = getAjaSmartFallback(message || '');
-    sendEvent({ type: 'chunk', text: smartFallback.reply });
-    sendEvent({
-      type: 'done',
-      action: smartFallback.action,
-      followUps: smartFallback.followUps,
-      engine: 'studio',
-    });
+    const mapped = extractGeminiErrorMessage(error);
+    sendEvent({ type: 'error', error: mapped.message });
     res.end();
   }
 });

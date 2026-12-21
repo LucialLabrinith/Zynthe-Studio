@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { PORTFOLIO_PROJECTS } from './data/portfolioData';
 import { STUDIO_SERVICES } from './data/servicesData';
 import { getEmbeddedAsset } from './data/embeddedAssets';
@@ -8,24 +8,51 @@ import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { HomeDisciplinesOverview } from './components/HomeDisciplinesOverview';
-import { BeforeAfterSlider } from './components/BeforeAfterSlider';
-import { ProjectDetailPage } from './components/ProjectDetailPage';
-import { ServiceDetailPage } from './components/ServiceDetailPage';
-import { FaqPage } from './components/FaqPage';
-import { ProjectBuilder } from './components/ProjectBuilder';
-import { PricingSection } from './components/PricingSection';
 import { AboutSection } from './components/AboutSection';
-import { EnquirySection } from './components/EnquirySection';
-import { PaymentModal, StudioPaymentConfig } from './components/PaymentModal';
-import { StudioConcierge } from './components/StudioConcierge';
-import { SearchModal } from './components/SearchModal';
-import { StudioOwnerModal } from './components/StudioOwnerModal';
 import { Footer } from './components/Footer';
 import { RevealSection } from './components/RevealSection';
-import { ThreeDGalleryStage, ThreeDGalleryItem } from './components/ThreeDGalleryStage';
 import { StudioButton, type ButtonShape } from './components/StudioButton';
+import type { StudioPaymentConfig } from './components/PaymentModal';
+import type { ThreeDGalleryItem } from './components/ThreeDGalleryStage';
 import { ArrowLeft, ArrowUpRight, Sparkles } from 'lucide-react';
 import { subscribeToPortfolioProjects } from './lib/firebase';
+
+const BeforeAfterSlider = lazy(() =>
+  import('./components/BeforeAfterSlider').then((m) => ({ default: m.BeforeAfterSlider }))
+);
+const ProjectDetailPage = lazy(() =>
+  import('./components/ProjectDetailPage').then((m) => ({ default: m.ProjectDetailPage }))
+);
+const ServiceDetailPage = lazy(() =>
+  import('./components/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage }))
+);
+const FaqPage = lazy(() =>
+  import('./components/FaqPage').then((m) => ({ default: m.FaqPage }))
+);
+const ProjectBuilder = lazy(() =>
+  import('./components/ProjectBuilder').then((m) => ({ default: m.ProjectBuilder }))
+);
+const PricingSection = lazy(() =>
+  import('./components/PricingSection').then((m) => ({ default: m.PricingSection }))
+);
+const EnquirySection = lazy(() =>
+  import('./components/EnquirySection').then((m) => ({ default: m.EnquirySection }))
+);
+const PaymentModal = lazy(() =>
+  import('./components/PaymentModal').then((m) => ({ default: m.PaymentModal }))
+);
+const StudioConcierge = lazy(() =>
+  import('./components/StudioConcierge').then((m) => ({ default: m.StudioConcierge }))
+);
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
+);
+const StudioOwnerModal = lazy(() =>
+  import('./components/StudioOwnerModal').then((m) => ({ default: m.StudioOwnerModal }))
+);
+const ThreeDGalleryStage = lazy(() =>
+  import('./components/ThreeDGalleryStage').then((m) => ({ default: m.ThreeDGalleryStage }))
+);
 
 const normalizePath = (raw: string): string => {
   if (!raw) return '/';
@@ -493,30 +520,40 @@ function StudioApp() {
           }`}
         >
           <div id="stage-3d" className="max-w-7xl mx-auto">
-            <ThreeDGalleryStage
-              items={home3DItems}
-              eyebrow="COMPLETE PORTFOLIO · ALL PLATES IN 3D"
-              heading="3D Exhibition Stage · Click Any Picture to Open Case Study"
-              enableGlobalKeyboard
-              onSelectItem={handleSelect3DItem}
-              actionLabel="Open Project"
-              headerControlsSlot={
-                <div className="flex flex-wrap items-center gap-1.5 mr-1">
-                  {categoryTabs.map((tab) => (
-                    <StudioButton
-                      key={tab.id}
-                      type="button"
-                      shape={tab.shape}
-                      variant={workCategory === tab.id ? 'primary' : 'outline'}
-                      onClick={() => setWorkCategory(tab.id)}
-                      className="!px-3 !py-1.5 !min-h-[34px] text-[10px]"
-                    >
-                      <span>{tab.label}</span>
-                    </StudioButton>
-                  ))}
-                </div>
+            <Suspense
+              fallback={
+                <div
+                  className={`w-full h-[340px] sm:h-[520px] lg:h-[580px] rounded-2xl border animate-pulse ${
+                    isDark ? 'bg-[#101218] border-[#1f2228]' : 'bg-[#F0EBE1] border-[#E8E2D7]'
+                  }`}
+                />
               }
-            />
+            >
+              <ThreeDGalleryStage
+                items={home3DItems}
+                eyebrow="COMPLETE PORTFOLIO · ALL PLATES IN 3D"
+                heading="3D Exhibition Stage · Click Any Picture to Open Case Study"
+                enableGlobalKeyboard
+                onSelectItem={handleSelect3DItem}
+                actionLabel="Open Project"
+                headerControlsSlot={
+                  <div className="flex flex-wrap items-center gap-1.5 mr-1">
+                    {categoryTabs.map((tab) => (
+                      <StudioButton
+                        key={tab.id}
+                        type="button"
+                        shape={tab.shape}
+                        variant={workCategory === tab.id ? 'primary' : 'outline'}
+                        onClick={() => setWorkCategory(tab.id)}
+                        className="!px-3 !py-1.5 !min-h-[34px] text-[10px]"
+                      >
+                        <span>{tab.label}</span>
+                      </StudioButton>
+                    ))}
+                  </div>
+                }
+              />
+            </Suspense>
           </div>
         </section>
 
@@ -528,7 +565,17 @@ function StudioApp() {
           }`}
         >
           <div className="max-w-7xl mx-auto">
-            <BeforeAfterSlider />
+            <Suspense
+              fallback={
+                <div
+                  className={`w-full h-[360px] sm:h-[460px] rounded-2xl border animate-pulse ${
+                    isDark ? 'bg-[#101218] border-[#1f2228]' : 'bg-[#EAE3D5] border-[#E8E2D7]'
+                  }`}
+                />
+              }
+            >
+              <BeforeAfterSlider />
+            </Suspense>
           </div>
         </section>
 
@@ -563,70 +610,100 @@ function StudioApp() {
         onOpenAccount={() => setIsAccountOpen(true)}
       />
 
-      <main>{renderActiveRoute()}</main>
+      <main>
+        <Suspense
+          fallback={
+            <div
+              className={`min-h-[60vh] flex items-center justify-center ${
+                isDark ? 'bg-[#0b0c0e]' : 'bg-[#FAF8F5]'
+              }`}
+            >
+              <div className="w-6 h-6 rounded-full border-2 border-[#D8C7A5] border-t-transparent animate-spin" />
+            </div>
+          }
+        >
+          {renderActiveRoute()}
+        </Suspense>
+      </main>
 
       {/* Builder Direct Payment Modal */}
-      <PaymentModal
-        pkg={builderPaymentPkg}
-        config={studioConfig}
-        onClose={() => setBuilderPaymentPkg(null)}
-        onProceedToEnquiry={(name) => {
-          handleSelectPackageForEnquiry(name);
-          setBuilderPaymentPkg(null);
-        }}
-      />
+      {builderPaymentPkg && (
+        <Suspense fallback={null}>
+          <PaymentModal
+            pkg={builderPaymentPkg}
+            config={studioConfig}
+            onClose={() => setBuilderPaymentPkg(null)}
+            onProceedToEnquiry={(name) => {
+              handleSelectPackageForEnquiry(name);
+              setBuilderPaymentPkg(null);
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Footer */}
       <Footer onNavigate={navigateTo} />
 
       {/* Global Search Modal */}
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        allProjects={allPortfolioProjects}
-        onSelectProject={(proj) => {
-          setIsSearchOpen(false);
-          navigateTo(`/work/${proj.slug}`);
-        }}
-        onNavigateToSection={(id) => {
-          setIsSearchOpen(false);
-          if (id === 'builder') navigateTo('/builder');
-          else if (id === 'pricing') navigateTo('/pricing');
-          else if (id === 'faq') navigateTo('/faq');
-          else if (id === 'enquire') navigateTo('/enquire');
-          else navigateTo('/', id);
-        }}
-        onOpenAdvisor={() => {
-          setIsSearchOpen(false);
-          setIsAdvisorOpen(true);
-        }}
-      />
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            allProjects={allPortfolioProjects}
+            onSelectProject={(proj) => {
+              setIsSearchOpen(false);
+              navigateTo(`/work/${proj.slug}`);
+            }}
+            onNavigateToSection={(id) => {
+              setIsSearchOpen(false);
+              if (id === 'builder') navigateTo('/builder');
+              else if (id === 'pricing') navigateTo('/pricing');
+              else if (id === 'faq') navigateTo('/faq');
+              else if (id === 'enquire') navigateTo('/enquire');
+              else navigateTo('/', id);
+            }}
+            onOpenAdvisor={() => {
+              setIsSearchOpen(false);
+              setIsAdvisorOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Studio Owner / Director Modal (Real-time Enquiries & Project Publisher) */}
-      <StudioOwnerModal
-        isOpen={isAccountOpen}
-        onClose={() => setIsAccountOpen(false)}
-        customProjects={customProjects}
-        onProjectAdded={(newProj) => {
-          setCustomProjects((prev) => {
-            const filtered = prev.filter((p) => p.id !== newProj.id);
-            return [newProj, ...filtered];
-          });
-        }}
-        onProjectDeleted={(deletedId) => {
-          setCustomProjects((prev) => prev.filter((p) => p.id !== deletedId));
-        }}
-      />
+      {isAccountOpen && (
+        <Suspense fallback={null}>
+          <StudioOwnerModal
+            isOpen={isAccountOpen}
+            onClose={() => setIsAccountOpen(false)}
+            customProjects={customProjects}
+            onProjectAdded={(newProj) => {
+              setCustomProjects((prev) => {
+                const filtered = prev.filter((p) => p.id !== newProj.id);
+                return [newProj, ...filtered];
+              });
+            }}
+            onProjectDeleted={(deletedId) => {
+              setCustomProjects((prev) => prev.filter((p) => p.id !== deletedId));
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* AI Studio Advisor ("Aja") Drawer */}
-      <StudioConcierge
-        isOpen={isAdvisorOpen}
-        onClose={() => setIsAdvisorOpen(false)}
-        onOpenBuilder={() => {
-          setIsAdvisorOpen(false);
-          navigateTo('/builder');
-        }}
-      />
+      {isAdvisorOpen && (
+        <Suspense fallback={null}>
+          <StudioConcierge
+            isOpen={isAdvisorOpen}
+            onClose={() => setIsAdvisorOpen(false)}
+            onOpenBuilder={() => {
+              setIsAdvisorOpen(false);
+              navigateTo('/builder');
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Clean Asymmetric Floating Aja Button (Zero pulsing dots or clutter) */}
       {!isAdvisorOpen && (

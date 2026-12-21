@@ -115,7 +115,7 @@ export const ThreeDGalleryStage: React.FC<ThreeDGalleryStageProps> = ({
   heading = 'Interactive 3D Gallery',
   eyebrow = 'ARCHITECTURAL 3D SHOWCASE',
   enableGlobalKeyboard = false,
-  heightClass = 'h-[450px] sm:h-[540px] lg:h-[580px]',
+  heightClass = 'h-[340px] sm:h-[520px] lg:h-[580px]',
   onSelectItem,
   actionLabel = 'Open',
   headerControlsSlot,

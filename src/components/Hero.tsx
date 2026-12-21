@@ -122,7 +122,7 @@ const PersistentLoopVideo: React.FC<PersistentVideoProps> = ({
       loop
       muted
       playsInline
-      preload={isActive ? 'auto' : 'none'}
+      preload={isActive ? 'metadata' : 'none'}
       aria-label={label}
       aria-hidden={!isActive}
       onPlaying={() => {
@@ -228,11 +228,11 @@ export const Hero: React.FC<HeroProps> = ({
           </motion.div>
 
           <h1 className="font-sans font-bold tracking-tight leading-[0.94] mb-4">
-            <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] text-[#9A7B3E] dark:text-[#D8C7A5]">
+            <span className="block text-[2.45rem] sm:text-5xl md:text-6xl lg:text-[68px] text-[#9A7B3E] dark:text-[#D8C7A5]">
               ZYNTHE
             </span>
             <span
-              className={`block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] ${
+              className={`block text-[2.45rem] sm:text-5xl md:text-6xl lg:text-[68px] ${
                 isDark ? 'text-[#FAF8F5]' : 'text-[#14171A]'
               }`}
             >
@@ -339,7 +339,7 @@ export const Hero: React.FC<HeroProps> = ({
 
       {/* SINGLE PERSISTENT RIGHT/BOTTOM VIDEO TRAPEZOID (Always mounted, loops cleanly without rate spikes) */}
       <div
-        className={`relative w-full h-[270px] sm:h-auto sm:absolute sm:inset-y-0 sm:right-0 sm:w-[58%] hero-trapezoid-right z-0 overflow-hidden border-t sm:border-t-0 ${
+        className={`relative w-full h-[235px] sm:h-auto sm:absolute sm:inset-y-0 sm:right-0 sm:w-[58%] hero-trapezoid-right z-0 overflow-hidden border-t sm:border-t-0 ${
           isDark
             ? 'bg-[#0b0c0e] border-[#D8C7A5]/45'
             : 'bg-[#FAF8F5] border-[#A58B55]/45'

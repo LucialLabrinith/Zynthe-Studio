@@ -78,13 +78,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-[#FAF8F5]/88 border-b border-[#14171A]/[0.06]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-        <div className="flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-6 min-w-0">
           {/* Zone 1: Clean Single Brand Wordmark */}
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, '/')}
-            className="shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D8C7A5]"
+            className="shrink-0 min-w-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D8C7A5]"
             aria-label="Zynthe Studio Home"
           >
             <Logo variant="full" size="md" />
@@ -121,12 +121,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Zone 3: Distinctly Shaped Action Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Search — Ticket Shape */}
             <button
               type="button"
               onClick={onOpenSearch}
-              className={`btn-shape-ticket px-3 py-2 border transition-colors flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase cursor-pointer whitespace-nowrap ${
+              className={`btn-shape-ticket px-2.5 sm:px-3 py-2 border transition-colors flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase cursor-pointer whitespace-nowrap ${
                 isDark
                   ? 'border-[#262B34] text-[#A6ABB6] hover:text-[#FAF8F5] bg-[#14161B]'
                   : 'border-[#E0D9CE] text-[#555B66] hover:text-[#14171A] bg-[#FFFFFF]'
@@ -142,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={toggleTheme}
-              className={`rounded-tr-xl rounded-bl-xl px-3 py-2 border transition-colors flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase cursor-pointer whitespace-nowrap ${
+              className={`rounded-tr-xl rounded-bl-xl px-2.5 sm:px-3 py-2 border transition-colors flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase cursor-pointer whitespace-nowrap ${
                 isDark
                   ? 'border-[#262B34] text-[#D8C7A5] hover:border-[#D8C7A5] bg-[#14161B]'
                   : 'border-[#E0D9CE] text-[#8C6E33] hover:border-[#A58B55] bg-[#FFFFFF]'
@@ -179,27 +179,28 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenAdvisor}
-              className={`rounded-tl-2xl rounded-br-2xl px-3.5 py-2 text-[10.5px] font-mono tracking-[0.14em] uppercase font-medium transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 border ${
+              className={`hidden sm:flex rounded-tl-2xl rounded-br-2xl px-3.5 py-2 text-[10.5px] font-mono tracking-[0.14em] uppercase font-medium transition-colors whitespace-nowrap cursor-pointer items-center gap-1.5 border ${
                 isDark
                   ? 'text-[#D8C7A5] border-[#D8C7A5]/45 hover:border-[#D8C7A5] bg-[#14161a]'
                   : 'text-[#7A5E29] border-[#8C6E33]/45 hover:border-[#8C6E33] bg-[#FFFFFF]'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">ASK AJA</span>
+              <span>ASK AJA</span>
             </button>
 
             {/* Primary CTA — Chamfered Polygon */}
             <a
               href="/enquire"
               onClick={(e) => handleLinkClick(e, '/enquire')}
-              className={`btn-shape-chamfer px-4 sm:px-5 py-2.5 text-[10.5px] font-mono tracking-[0.18em] uppercase font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`btn-shape-chamfer px-3 sm:px-5 py-2 sm:py-2.5 text-[10px] sm:text-[10.5px] font-mono tracking-[0.14em] sm:tracking-[0.18em] uppercase font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isDark
                   ? 'text-[#0b0c0e] bg-[#FAF8F5] hover:bg-[#D8C7A5]'
                   : 'text-[#FFFFFF] bg-[#14171A] hover:bg-[#9E824C]'
               }`}
             >
-              BOOK PROJECT
+              <span className="sm:hidden">BOOK</span>
+              <span className="hidden sm:inline">BOOK PROJECT</span>
             </a>
 
             {/* Mobile Menu Trigger */}

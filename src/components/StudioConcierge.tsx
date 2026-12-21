@@ -428,6 +428,7 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
     let streamedText = '';
     let resolvedAction: AjaAction | undefined;
     let resolvedFollowUps: string[] | undefined;
+    let explicitServerError = '';
 
     try {
       // 1. Primary path: Real-time SSE token streaming (/api/chat/stream)
@@ -442,7 +443,13 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
       });
 
       if (!streamRes.ok || !streamRes.body) {
-        throw new Error(`Stream endpoint returned ${streamRes.status}`);
+        try {
+          const errBody = await streamRes.json();
+          if (errBody?.error) explicitServerError = String(errBody.error);
+        } catch {
+          // Ignore non-JSON error body
+        }
+        throw new Error(explicitServerError || `Stream endpoint returned ${streamRes.status}`);
       }
 
       const reader = streamRes.body.getReader();
@@ -465,26 +472,32 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
 
           if (dataLines.length === 0) continue;
 
+          let payload: any = null;
           try {
-            const payload = JSON.parse(dataLines.join('\n'));
-            if (payload.type === 'chunk' && typeof payload.text === 'string') {
-              streamedText += payload.text;
-              const currentSnapshot = streamedText;
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === modelMsgId
-                    ? { ...m, text: currentSnapshot, isStreaming: true }
-                    : m
-                )
-              );
-            } else if (payload.type === 'done') {
-              if (payload.action) resolvedAction = payload.action;
-              if (Array.isArray(payload.followUps)) {
-                resolvedFollowUps = payload.followUps;
-              }
-            }
+            payload = JSON.parse(dataLines.join('\n'));
           } catch {
             // Skip malformed SSE frame
+            continue;
+          }
+
+          if (payload.type === 'chunk' && typeof payload.text === 'string') {
+            streamedText += payload.text;
+            const currentSnapshot = streamedText;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === modelMsgId
+                  ? { ...m, text: currentSnapshot, isStreaming: true }
+                  : m
+              )
+            );
+          } else if (payload.type === 'error' && typeof payload.error === 'string') {
+            explicitServerError = payload.error;
+            throw new Error(payload.error);
+          } else if (payload.type === 'done') {
+            if (payload.action) resolvedAction = payload.action;
+            if (Array.isArray(payload.followUps)) {
+              resolvedFollowUps = payload.followUps;
+            }
           }
         }
       }
@@ -492,7 +505,7 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
       clearTimeout(timeoutId);
 
       if (!streamedText.trim()) {
-        throw new Error('Empty stream response');
+        throw new Error(explicitServerError || 'Empty stream response');
       }
 
       const finalSuggestions =
@@ -537,10 +550,11 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
         return;
       }
 
-      // 2. Secondary fallback: Standard JSON endpoint (/api/chat) -> Instant Smart Engine
+      // 2. Secondary fallback: Standard JSON endpoint (/api/chat)
       let finalReply = '';
       let finalAction: AjaAction | undefined;
       let finalFollowUps: string[] = DEFAULT_FOLLOW_UPS;
+      let apiErrorText = explicitServerError;
 
       try {
         if (err?.name !== 'AbortError') {
@@ -552,26 +566,30 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
               history: historyPayload,
             }),
           });
-          if (jsonRes.ok) {
-            const data = await jsonRes.json();
-            if (data?.reply) {
-              finalReply = data.reply;
-              finalAction = data.action;
-              finalFollowUps = Array.isArray(data.followUps)
-                ? data.followUps
-                : inferAjaSuggestions(textToSend, data.reply).followUps;
-            }
+          const data = await jsonRes.json().catch(() => null);
+          if (jsonRes.ok && data?.reply) {
+            finalReply = data.reply;
+            finalAction = data.action;
+            finalFollowUps = Array.isArray(data.followUps)
+              ? data.followUps
+              : inferAjaSuggestions(textToSend, data.reply).followUps;
+          } else if (data?.error) {
+            apiErrorText = String(data.error);
           }
         }
       } catch {
-        // Proceed to local smart fallback
+        // Proceed to error or local helper
       }
 
       if (!finalReply) {
-        const smart = getAjaSmartFallback(textToSend, historyPayload);
-        finalReply = smart.reply;
-        finalAction = smart.action;
-        finalFollowUps = smart.followUps;
+        if (apiErrorText) {
+          finalReply = apiErrorText;
+        } else {
+          const smart = getAjaSmartFallback(textToSend, historyPayload);
+          finalReply = smart.reply;
+          finalAction = smart.action;
+          finalFollowUps = smart.followUps;
+        }
       }
 
       setMessages((prev) =>
@@ -632,7 +650,7 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
 
   return (
     <div
-      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[94vw] sm:w-[448px] max-h-[85vh] h-[680px] flex flex-col border shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200 transition-colors ${
+      className={`fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[448px] max-h-[84dvh] h-[min(84dvh,640px)] flex flex-col border shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200 transition-colors ${
         isDark
           ? 'bg-[#111317] border-[#2E333B] text-[#F3F1EC]'
           : 'bg-[#FFFFFF] border-[#DDD7CD] text-[#14171A]'
@@ -829,7 +847,7 @@ export const StudioConcierge: React.FC<StudioConciergeProps> = ({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask Aja for a quote, art direction, or package fit..."
-            className={`flex-1 text-xs px-3 py-2.5 border focus:outline-none transition-colors ${
+            className={`flex-1 text-base sm:text-xs px-3 py-2.5 border focus:outline-none transition-colors ${
               isDark
                 ? 'bg-[#0b0c0e] border-[#24272D] text-[#F3F1EC] placeholder-[#6E7380] focus:border-[#D8C7A5]'
                 : 'bg-[#FAF8F5] border-[#DDD7CD] text-[#14171A] placeholder-[#8E94A0] focus:border-[#A58B55]'
